@@ -151,7 +151,7 @@ dialog::backdrop{background:#2b201988}
 }
 
 :root{--ground:#faf9ef;--ink:#242d20;--accent:#426523;--secondary:#5d6655;--rule:#acb5a1;--hair:#d6d9cc;--tick:#939c85;--dot:#d2d9bf;--aura:#21331a55}
-:root[data-theme=night]{color-scheme:dark;--ground:#100f0e;--ink:#f3ecdb;--accent:#ff914d;--secondary:#b9b0a1;--rule:#66584c;--hair:#3d352d;--tick:#786c61;--dot:#57483d;--aura:#050403c9}
+:root[data-theme=night]{color-scheme:dark;--ground:#110f14;--ink:#f4edf1;--accent:#d5aaed;--secondary:#beb3c2;--rule:#5f5164;--hair:#3b303e;--tick:#827087;--dot:#514056;--aura:#050403c9}
 body,#editor,#printView,#picker{background-color:var(--ground);color:var(--ink);--o:var(--accent);--paper:var(--ink);--rust:var(--accent);color-scheme:inherit}
 header,#bar,#openList,#editor #whole,#press{border-color:var(--rule)}
 small,#hint,#saveTip,#picker #cancel,#press small,#notice,.entry label,.pic,#make:disabled,.entry input::placeholder{color:var(--secondary)}
@@ -225,11 +225,11 @@ const buildPrints=()=>fruit.map((_,i)=>{
   }
   c.closePath();c.fillStyle=color;c.fill()
  }
- plate(5,5,night?'#c82614':'#49832d')
- plate(-3,0,(night?['#ff7d1c','#ff6012','#ff922d','#ff7015']:['#b5da47','#9ace39','#c1de54','#9bd14d'])[i%4])
+ plate(5,5,night?'#703478':'#49832d')
+ plate(-3,0,(night?['#bb82d9','#a675ce','#d093cf','#b98be8']:['#b5da47','#9ace39','#c1de54','#9bd14d'])[i%4])
  c.clip()
  c.rotate(-.54+.19*sin(i))
- c.fillStyle=night?'#c52a17':'#39762b'
+ c.fillStyle=night?'#572368':'#39762b'
  for(let y=-108;y<=108;y+=9){
   for(let x=-108;x<108;x+=9){
    const size=Math.min(6.6,(y+12+18*sin(.038*x+i)+x*.24)*.069)
@@ -237,7 +237,7 @@ const buildPrints=()=>fruit.map((_,i)=>{
    c.beginPath();c.arc(x,y,size,0,2*PI);c.fill()
   }
  }
- c.fillStyle=night?'#ffce6c':'#f1ffa4'
+ c.fillStyle=night?'#f5dafa':'#f1ffa4'
  c.beginPath();c.ellipse(-43,-47,5,14,.6,0,2*PI);c.fill()
  const ink=c.getImageData(0,0,216,216),p=ink.data
  for(let j=0;j<p.length;j+=4){
@@ -477,7 +477,7 @@ function draw(t,s,year){
  g.globalAlpha=Math.max(0,1-q*1.4);paintGrape(g,i,x,y,r,t);g.globalAlpha=1
  g.font='9px monospace';const letters=Array.from(wishes[i])
  for(let j=0;j<420;j++){let a=j*39.4,d=r*Math.sqrt(j/420),v=sin(j*237)
- g.fillStyle=night?'rgba(255,'+(140+55*v)+',53,'+(1-q/1.65)+')':'rgba(69,'+(126+40*v)+',20,'+(1-q/1.65)+')'
+ g.fillStyle=night?'rgba(207,'+(154+42*v)+',241,'+(1-q/1.65)+')':'rgba(69,'+(126+40*v)+',20,'+(1-q/1.65)+')'
  g.fillText(j%47===0&&letters.length?letters[(j/47)%letters.length]:j%3?'·':'01'[j%2],x+cos(a)*(d+q*(88+65*v)),y+sin(a)*(d+q*97)-q*q*125)}
  }
 }
@@ -567,7 +567,7 @@ function tick(){
  put('preview',sim!==null?'■　退出试播':live>=-3&&live<60?'●　跨年现场':'▷　试播十二响')
  syncAudio(s);draw(now/1000,s,y);requestAnimationFrame(tick)
 }
-</script><script src="poster.js?v=grapes2"></script><script>
+</script><script src="poster.js?v=grapes3"></script><script>
 tick()
 if(location.hash==='#wishes'&&!main.classList.contains('play'))openEditor()
 </script></html>
