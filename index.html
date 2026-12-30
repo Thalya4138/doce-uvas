@@ -168,8 +168,51 @@ dialog::backdrop{background:var(--aura)}
 header .theme,#bar .theme{margin-left:auto;margin-right:clamp(12px,4vw,24px)}
 #bar .theme,#printView .theme{color:var(--ink);font-size:13px}
 @media(max-width:355px){header,#edition{letter-spacing:0;font-size:10px}#printView nav button{padding-inline:3px}}
+
+#ascii{z-index:-2;pointer-events:none;opacity:.68;filter:brightness(.7)}
+[data-theme=night] #ascii{opacity:.94;filter:brightness(1.45)}
+#dialSpace{display:none;pointer-events:none}
+@media(max-aspect-ratio:11/10){
+ main{
+  --margin:clamp(21px,6.7vw,52px);
+  --space:clamp(10px,3svh,34px);
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+  padding:max(6px,env(safe-area-inset-top)) var(--margin) max(8px,env(safe-area-inset-bottom));
+  min-height:520px;height:100dvh
+ }
+ main>header,main>footer,main>h1,main>aside,main #ritual,main:not(.play) #ritual,main.play #ritual{
+  position:static;transform:none;inset:auto;width:100%;align-self:center
+ }
+ main>header{grid-row:1;border:0}
+ main>header span{font-size:10px;letter-spacing:.035em}
+ main>header button{font-size:12px}
+ main>h1{grid-row:2;margin-block:var(--space) 0;font-size:min(16vw,8svh);line-height:1.09}
+ h1 small{font-size:12px;letter-spacing:.15em;margin-top:7px}
+ #dialSpace{display:block;grid-row:3}
+ main>section{display:none}
+ main>aside{grid-row:4;justify-content:center;align-items:baseline;gap:12px}
+ #label{font-size:12px;letter-spacing:.04em}
+ #clock{font-size:clamp(22px,3.6svh,32px);white-space:nowrap}
+ main #ritual{grid-row:5;justify-self:center;max-width:430px;margin-block:var(--space) calc(var(--space)*1.2)}
+ main.play #ritual{margin-top:0;min-height:clamp(116px,18dvh,154px)}
+ main:not(.play) #hint{display:none}
+ main>footer{grid-row:6}
+ #openList{padding:14px 0;font-size:16px}
+ #openList b{font:13px "Courier New",monospace;white-space:nowrap}
+ #zone,#preview{font-size:13px}
+ #cue{font-size:34px}
+ #cue span{font-size:13px}
+ @media(max-height:650px){
+  main{--space:12px}
+  h1 small{margin-top:4px;font-size:11px}
+  #openList{padding:9px 0}
+  main.play h1 small{display:none}
+ }
+}
+@media(max-height:519px){body{overflow-y:auto}}
 </style>
-<main><canvas></canvas>
+<main><canvas></canvas><canvas id="ascii" aria-hidden="true"></canvas><div id="dialSpace"></div>
 <header><span><b id="year"></b>LAS DOCE UVAS</span><button type="button" class="theme"></button><button id="sound">声音　关 ◌</button></header>
 <h1><span lang="es">Deseos</span><small>十二颗葡萄，十二个愿望</small></h1>
 <aside><small id="label"></small><strong id="clock"></strong></aside>
@@ -177,7 +220,7 @@ header .theme,#bar .theme{margin-left:auto;margin-right:clamp(12px,4vw,24px)}
 <div id="ritual">
 <div id="cue" aria-live="polite" hidden></div>
 <div id="progress" hidden></div>
-<button id="openList"><span id="wishAction">写下十二个愿望</span><b>拍照 / 填写 ↗</b></button>
+<button id="openList"><span id="wishAction">写下十二个愿望</span><b id="entryLabel">拍照 / 填写 ↗</b></button>
 <div id="saved" aria-live="polite" hidden></div>
 <small id="hint"></small>
 </div>
@@ -257,11 +300,38 @@ function paintGrape(g,i,x,y,r,t){
  g.drawImage(grapePrint(i),-r,-r,r*2,r*2)
  g.restore()
 }
+// Render the character field once per size. Keep the dial and the reading column clear.
+function drawField(){
+ const field=$('ascii'),g=field.getContext('2d')
+ field.width=canvas.width;field.height=canvas.height
+ g.scale(D,D);g.fillStyle='#97917e'
+ g.font='9px "Courier New",monospace'
+ let seed=327
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ for(let y=0;y<H+9;y+=9)for(let x=0;x<W;x+=6){
+  const u=(x-W/2)/W,v=y/H
+  const d=Math.abs(u)-.415-.08*sin(v*8+u*5)-.05*cos(17*v+u*6)-.024*sin(42*v+u*9)
+  const wave=sin(62*d+3*cos(v*16+u*18))+sin(v*26-u*14)+cos(118*d+sin(v*10)*5)
+  const edge=Math.min(1,Math.max(0,(Math.abs(u)-.20)*4))
+  const alpha=((y<56||y>H-140) ? .53 : 1)*Math.exp(-d*d*31)*edge*(.1+Math.max(0,wave)*.29)*(.25+rand()*.75)
+  if(alpha<.035)continue
+  g.globalAlpha=Math.min(.65,alpha)
+  g.fillText('00111+*:.%#8'[Math.floor(rand()*12)],x,y)
+ }
+}
+function fitDial(){
+ if(compact){
+  const box=$('dialSpace').getBoundingClientRect()
+  cy=box.top-document.querySelector('main').getBoundingClientRect().top+box.height/2
+  scale=Math.min(W/490,box.height/485)
+ }else{scale=Math.min(W/442,H/865);cy=H*.511}
+}
 function layout(){
- W=innerWidth;H=document.querySelector('main').clientHeight;D=Math.min(2,devicePixelRatio);canvas.width=W*D;canvas.height=H*D;compact=W/H<=1.1
- scale=Math.min(W/442,H/(compact?1115:865));cy=H*(compact?.437:.511)
+ W=innerWidth;H=document.querySelector('main').clientHeight;D=Math.min(2,devicePixelRatio);canvas.width=W*D;canvas.height=H*D;compact=matchMedia("(max-aspect-ratio:11/10)").matches
+ fitDial();drawField()
  }
 onresize=layout;layout()
+new ResizeObserver(fitDial).observe($('dialSpace'))
 let wish='',savedAt=-10000,lean=0,aim=0,yearKey=''
 let wishes=[],selected=0,persistent=true
 const main=document.querySelector('main')
@@ -401,7 +471,7 @@ function loadWish(y){
 }
 main.addEventListener('click',e=>{
  if(main.classList.contains('play')||e.target!==canvas&&e.target!==main)return
- const i=fruit.findIndex(([x,y])=>Math.hypot((e.clientX-W/2)/scale-x,(e.clientY-cy)/scale-y)<40)
+ const i=fruit.findIndex(([x,y])=>Math.hypot((e.clientX-W/2)/scale-x,(e.clientY-main.getBoundingClientRect().top-cy)/scale-y)<40)
  if(i>=0)openEditor(i)
 })
 main.onpointermove=e=>aim=(e.clientX/W-.5)*.55
@@ -475,10 +545,12 @@ function draw(t,s,year){
  continue}
  if(q>1.65)continue
  g.globalAlpha=Math.max(0,1-q*1.4);paintGrape(g,i,x,y,r,t);g.globalAlpha=1
+ g.save();g.beginPath();g.rect(-W/scale,-206,2*W/scale,412);g.clip()
  g.font='9px monospace';const letters=Array.from(wishes[i])
  for(let j=0;j<420;j++){let a=j*39.4,d=r*Math.sqrt(j/420),v=sin(j*237)
  g.fillStyle=night?'rgba(255,'+(140+55*v)+',53,'+(1-q/1.65)+')':'rgba(69,'+(126+40*v)+',20,'+(1-q/1.65)+')'
  g.fillText(j%47===0&&letters.length?letters[(j/47)%letters.length]:j%3?'·':'01'[j%2],x+cos(a)*(d+q*(88+65*v)),y+sin(a)*(d+q*97)-q*q*125)}
+ g.restore()
  }
 }
 function ring(at){
@@ -549,6 +621,7 @@ function tick(){
  $('cue').hidden=$('progress').hidden=!active
  $('zone').disabled=active
  put('saved',wishes[n-1]||'')
+ put('entryLabel',compact&&filled?filled+' / 12  ↗':'拍照 / 填写 ↗')
  const total=filled
  put('hint',done?'愿你所愿，皆有回响':active?(n?'慢慢吃，不用追赶钟声':'准备好十二颗葡萄'):
   (photos[12]?'已附整页照片 · ':'')+(persistent?'愿望和照片仅保存在本机':'临时保存，刷新会丢失'))
@@ -558,7 +631,7 @@ function tick(){
  }
  if(n!==last){$('cue').getAnimations().forEach(a=>a.currentTime=0);last=n;$('progress').innerHTML=Array.from({length:12},(_,i)=>'<em class="'+(i<n?'off':'')+'"></em>').join('')}
  let secs=s<0?Math.ceil(-s):Math.floor(s),days=Math.floor(secs/86400)
- $('preview').disabled=live>=-3&&live<60;put('label',(sim!==null?'试播 · ':'')+(s<0?(days?days+' 天后 · ':'')+'距零点':done?'新年快乐':'午夜钟声'))
+ $('preview').disabled=live>=-3&&live<60;put('label',(sim!==null?'试播 · ':'')+(s<0?'距新年'+(days?' '+days+' 天':''):done?'新年快乐':'午夜钟声'))
  put('clock',done?'¡Feliz año!':[Math.floor(secs/3600)%24,Math.floor(secs/60)%60,secs%60].map(v=>('0'+v).slice(-2)).join(':'))
  put('zone',madrid?'马德里时间 ⇄':'本地时间 ⇄')
  put('month','已写愿望')
