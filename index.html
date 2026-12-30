@@ -1,9 +1,11 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Las Doce Uvas · 十二颗幸运葡萄</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#060605;color:#eeeae1;font:12px/1.35 'Courier New',"PingFang SC",monospace;overflow:hidden;--o:#ff7928;--edge:clamp(19px,3vw,60px)}main{height:100svh;min-height:420px;position:relative;isolation:isolate}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-header,footer{position:absolute;left:var(--edge);right:var(--edge);display:flex;justify-content:space-between;align-items:center}header{top:4%}footer{bottom:4%}button{background:transparent;border:0;color:inherit;font:inherit;padding:12px 0;cursor:pointer}button:hover,button:focus-visible,b{color:var(--o)}b{font-weight:400}h1{position:absolute;top:6%;width:100%;text-align:center;margin:0;font:normal min(15.5svh,13vw)/.72 Didot,'Bodoni 72','Times New Roman',serif;letter-spacing:-.092em;pointer-events:none;transform:scaleX(1.13);transform-origin:center;left:0}i{display:block;font-family:Didot,'Times New Roman',serif;font-weight:400;font-size:1.08em;letter-spacing:-.105em;transform:translateX(-.04em)}main{overflow:hidden}svg{position:absolute;width:3.3em;height:1.1em;left:50%;top:.58em;transform:translateX(-50%);opacity:.76}
-aside,section{position:absolute;top:53%;transform:translateY(-50%)}aside{left:var(--edge)}section{right:var(--edge);text-align:right}small{display:block;font-size:11px;letter-spacing:.08em;color:#aea99f}strong{display:block;font:normal clamp(26px,3.5vw,72px)/1.2 Didot,'Times New Roman',serif;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin:6px 0}#preview{color:var(--o);font-size:14px}#preview:hover{color:white}#legend{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.16em}#zone{padding:5px 0}#progress{display:flex;gap:4px;justify-content:flex-end;margin-top:11px}em{width:5px;height:5px;border-radius:50%;background:var(--o)}em.off{background:#524b45}
-@media(max-aspect-ratio: 11/10){h1{top:13%;font-size:min(17.4vw,12svh)}aside,section{top:auto;bottom:12%;transform:none}strong{font-size:30px}#legend{bottom:calc(89svh - 50px);display:none}header{top:2%}footer{bottom:2%}small{font-size:10px}}
+*{box-sizing:border-box}body{margin:0;background:#faf8ef;color:#302c26;font:12px/1.35 'Courier New',"PingFang SC",monospace;overflow:hidden;--o:#b64017;--edge:clamp(19px,3vw,60px)}main{height:100svh;min-height:420px;position:relative;isolation:isolate}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header,footer{position:absolute;left:var(--edge);right:var(--edge);display:flex;justify-content:space-between;align-items:center}header{top:4%}footer{bottom:4%}button{background:transparent;border:0;color:inherit;font:inherit;padding:12px 0;cursor:pointer}button:hover,button:focus-visible,b{color:var(--o)}b{font-weight:400}main{overflow:hidden}
+h1{position:absolute;top:8.6%;width:100%;margin:0;pointer-events:none;text-align:center;font:italic 400 min(11svh,21vw)/1 Didot,"Times New Roman",serif;letter-spacing:-.065em}
+h1 small{margin-top:.55em;font:normal 13px/1.25 "Courier New","PingFang SC",monospace;color:inherit;letter-spacing:.17em}
+aside,section{position:absolute;top:53%;transform:translateY(-50%)}aside{left:var(--edge)}section{right:var(--edge);text-align:right}small{display:block;font-size:11px;letter-spacing:.08em;color:#746b60}strong{display:block;font:normal clamp(26px,3.5vw,72px)/1.2 Didot,'Times New Roman',serif;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin:6px 0}#preview{color:var(--o);font-size:14px}#preview:hover{color:#392c24}#legend{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.16em}#zone{padding:5px 0}#progress{display:flex;gap:4px;justify-content:flex-end;margin-top:11px}em{width:5px;height:5px;border-radius:50%;background:var(--o)}em.off{background:#cfc4b3}
+@media(max-aspect-ratio: 11/10){aside,section{top:auto;bottom:12%;transform:none}strong{font-size:30px}#legend{bottom:calc(89svh - 50px);display:none}header{top:2%}footer{bottom:2%}small{font-size:10px}}
 @media(max-height:540px) and (orientation:landscape){#legend{display:none}strong{font-size:24px}header{top:1%}footer{bottom:1%}}
 
 body{--bottom:max(1.6svh,env(safe-area-inset-bottom));--edge:clamp(20px,5vw,64px)}
@@ -12,10 +14,10 @@ button{min-height:44px;touch-action:manipulation}
 #ritual{position:absolute;left:50%;transform:translateX(-50%);width:min(86%,390px);text-align:center;bottom:10%;z-index:3}
 input{font:16px/1.6 "PingFang SC",sans-serif;flex:1;min-width:0;border:0;outline:none;background:none;color:inherit;padding:9px 0;caret-color:var(--o)}
 input::placeholder{color:#c2bdb5}form:focus-within{border-color:var(--o)}
-#hint{margin-top:10px;letter-spacing:.1em;color:#bab3a9}
+#hint{margin-top:10px;letter-spacing:.1em;color:#736b60}
 #saved{font-size:17px;overflow-wrap:anywhere;line-height:1.55;white-space:pre-wrap}
 #cue{font:italic 47px/1 Didot,serif;letter-spacing:-.03em;color:var(--o);margin-bottom:10px}
-#cue span{font:15px monospace;color:#e9dfcf}
+#cue span{font:15px monospace;color:#40362e}
 #progress{justify-content:center;margin:12px 0}
 #progress em{width:7px;height:7px}#progress{gap:8px}
 #legend{display:none}#zone{padding:6px 0}
@@ -25,17 +27,17 @@ input::placeholder{color:#c2bdb5}form:focus-within{border-color:var(--o)}
 .play #cue{animation:breathe 3s ease-out infinite}
 @keyframes breathe{from{transform:scale(1.12)}25%,to{transform:scale(1)}}
 @media(max-aspect-ratio:11/10){
- h1{top:10%;font-size:min(17vw,10svh)}
+ h1{top:9%;font-size:min(18vw,9.6svh)}
  aside,section{top:64%;bottom:auto;display:flex;align-items:center;gap:7px}
  aside{left:7%}section{right:7%}
  #month,#label{font-size:10px;letter-spacing:0}
- #month{display:none}strong{font-size:clamp(19px,5vw,28px);margin:0}
+ #month{display:block}strong{font-size:clamp(19px,5vw,28px);margin:0}
  #ritual{bottom:auto;top:72%}
  .play #ritual{top:66%;bottom:auto}
  #preview{font-size:13px}
  #sound,header{font-size:11px}
 }
-@media(min-aspect-ratio:11/10){#ritual{bottom:5%}.play #ritual{bottom:3%}h1{font-size:12svh}#zone{margin-left:auto}}
+@media(min-aspect-ratio:11/10){#ritual{bottom:5%}.play #ritual{bottom:3%}#zone{margin-left:auto}}
 @media(max-height:690px){#hint{margin-top:3px}#cue{font-size:34px}#saved,.play #saved{font-size:14px}#progress{margin:6px 0}#edit{min-height:26px;padding:3px}#ritual{top:70%}.play #ritual{top:65%}}
 
 #hint{letter-spacing:.03em}
@@ -122,16 +124,34 @@ dialog::backdrop{background:#000c}
 #saveTip{letter-spacing:0;margin:14px 0 0}
 #download,#share{font:15px "PingFang SC",sans-serif;color:#ffa56e;text-decoration:none;display:inline-block}
 @media(prefers-reduced-motion:no-preference){#printView[open] #art{animation:unfold .55s ease-out}@keyframes unfold{from{opacity:0;transform:translateY(25px) rotate(-4deg) scale(.94)}}}
+
+header{border-bottom:1px solid #bcb6a9;font-size:11px;letter-spacing:.09em}
+header b{margin-right:10px}
+#sound{color:var(--o);font-size:13px}
+#openList{border-color:#a39381}
+#picker,#printView{background-color:#faf8ef;color:#302c26}
+#picker #cancel,#saveTip{color:#655b51}
+#picker button,#share,#download{color:var(--o)}
+#art{outline:1px solid #c1b7aa}
+dialog::backdrop{background:#2b201988}
+@media(max-height:690px) and (orientation:portrait){
+ header{top:0}
+ h1{top:9%;font-size:8.6svh}
+ h1 small{font-size:12px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ header{border:0}h1{top:1%;font-size:9svh}h1 small{font-size:10px}
+}
 </style>
 <main><canvas></canvas>
-<header><span><b>✳</b> NOCHEVIEJA<br><span id="year"></span></span><button id="sound">声音　OFF ◌</button></header>
-<h1>LAS DOCE<i>UVAS</i><svg viewBox="0 0 330 110" fill="none" stroke="#e8e1d8" stroke-width=".9"><path d="M95 46C-65 157 265 65 287 18S59 28 73 84S286 31 251 13C223 -2 149 49 135 74"/></svg></h1>
+<header><span><b id="year"></b>LAS DOCE UVAS</span><button id="sound">声音　关 ◌</button></header>
+<h1><span lang="es">Deseos</span><small>十二颗葡萄，十二个愿望</small></h1>
 <aside><small id="label"></small><strong id="clock"></strong></aside>
 <section><small id="month"></small><strong id="count"></strong></section>
 <div id="ritual">
 <div id="cue" aria-live="polite" hidden></div>
 <div id="progress" hidden></div>
-<button id="openList"><span>写下十二个愿望</span><b>拍照 / 填写 ↗</b></button>
+<button id="openList"><span id="wishAction">写下十二个愿望</span><b>拍照 / 填写 ↗</b></button>
 <div id="saved" aria-live="polite" hidden></div>
 <small id="hint"></small>
 </div>
@@ -158,7 +178,7 @@ dialog::backdrop{background:#000c}
 </dialog>
 <script>
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),{sin,cos,PI,random,pow}=Math
-let W,H,D,bg,scale,cy,compact,sim=null,madrid=location.hash==="#madrid",audio,last=-1,enabled=false
+let W,H,D,scale,cy,compact,sim=null,madrid=location.hash==="#madrid",audio,last=-1,enabled=false
 const fruit=Array.from({length:12},(_,i)=>{
  const a=(i+1)*PI/6
  return [164*sin(a),-164*cos(a),32]
@@ -207,23 +227,14 @@ function paintGrape(g,i,x,y,r,t){
  g.save()
  g.translate(x,y)
  g.rotate(tilt[i]+.055*sin(t*1.15+i)+lean*.14)
- g.drawImage(prints[i],-r,-r,r*2,r*2)
+ g.drawImage(grapePrint(i),-r,-r,r*2,r*2)
  g.restore()
 }
 function layout(){
  W=innerWidth;H=document.querySelector('main').clientHeight;D=Math.min(2,devicePixelRatio);canvas.width=W*D;canvas.height=H*D;compact=W/H<=1.1
- scale=Math.min(W/442,H/(compact?1095:815));cy=H*(compact?.434:.497)
- bg=surface(canvas.width,canvas.height);let g=bg.getContext('2d');g.scale(D,D);g.fillStyle='#060605';g.fillRect(0,0,W,H)
- g.font='8px monospace'
- for(let y=0;y<H;y+=8)for(let x=0;x<W;x+=5){
- let u=(x-W/2)/H,v=y/H,dist=Math.abs(u)-.43-.14*sin(5*v+u*3)-.09*cos(12*v+u*6)-.033*sin(38*v+9*u)
- let n=sin(42*dist+4*cos(v*16+u*18))+sin(v*26-u*14)+cos(80*dist+sin(v*10)*5)
- let alpha=.065+Math.exp(-dist*dist*12)*Math.max(0,n*.14)*random()
- g.fillStyle='rgba(218,211,195,'+alpha+')';g.fillText(alpha<.075?'·':'0011+*:.%#8'[Math.floor(random()*11)],x,y)
+ scale=Math.min(W/442,H/(compact?1115:865));cy=H*(compact?.437:.511)
  }
-}
 onresize=layout;layout()
-
 let wish='',savedAt=-10000,lean=0,aim=0,yearKey=''
 let wishes=[],selected=0,persistent=true
 const main=document.querySelector('main')
@@ -370,24 +381,19 @@ main.onpointermove=e=>aim=(e.clientX/W-.5)*.55
 main.onpointerdown=e=>{if(e.target===main||e.target===canvas)aim=(e.clientX/W-.5)*1.4}
 main.onpointerup=main.onpointerleave=()=>aim=0
 function draw(t,s,year){
- let g=ctx;g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0)
+ let g=ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,canvas.width,canvas.height)
  g.setTransform(D*scale,0,0,D*scale,W*D/2,D*(cy)*1)
 
  let age=(performance.now()-savedAt)/1000
  lean+=(aim-lean)*.07
  g.save()
- for(let j=0;j<52;j++){
-  let a=t*(.22+j%4*.08)+j*2.4,r=204+10*sin(j*9+t),x=r*cos(a),y=r*sin(a)
-  g.fillStyle='rgba(255,185,109,'+(.42+.4*sin(j+t*2))+')'
-  g.font=(j%9?10:18)+'px monospace';g.fillText(j%9?'·':'✧',x,y)
- }
  if(age<1.5){
   let letters=Array.from(wish)
-  g.font='17px serif';g.fillStyle='#ffd0a3';g.globalAlpha=1-age/1.5
+  g.font='17px serif';g.fillStyle='#bd4314';g.globalAlpha=1-age/1.5
   letters.forEach((c,j)=>g.fillText(c,140*sin(j*5+age*3)*age,225-age*(150+90*cos(j*7))))
  }
  if(s>=35.8){
-  g.globalAlpha=Math.min(1,(s-35.8)/1.5);g.fillStyle='#ff8535';g.font='italic 132px Didot,serif';g.textAlign='center';g.fillText(year,0,40)
+  g.globalAlpha=Math.min(1,(s-35.8)/1.5);g.fillStyle='#cd4d16';g.font='italic 132px Didot,serif';g.textAlign='center';g.fillText(year,0,40)
   for(let j=0;j<250;j++){
    let q=((s-35.8)*.37+j%3/3)%1,r=q*(116+80*sin(j*8))
    g.globalAlpha=1-q;g.font='12px monospace';g.fillText(j%4?'·':'✳',r*cos(j*23),r*sin(j*23)-76+q*q*80)
@@ -401,24 +407,24 @@ function draw(t,s,year){
   g.textAlign='center';g.textBaseline='middle'
   for(let k=0;k<60;k++){
    let a=k*PI/30
-   g.strokeStyle=k%5?'#827870':'#e5ceaa';g.lineWidth=k%5?1:2
+   g.strokeStyle=k%5?'#aea399':'#524737';g.lineWidth=k%5?1:2
    g.beginPath();g.moveTo(121*sin(a),-121*cos(a));let d=k%5?117:110;g.lineTo(d*sin(a),-d*cos(a));g.stroke()
   }
   let a=s< -3?(selected+1)*step:Math.min(12,beat+1+Math.max(0,(phase-.73)/.27)**2)*step
-  g.strokeStyle='#ff8535';g.lineWidth=2;g.beginPath()
+  g.strokeStyle='#cd4d16';g.lineWidth=2;g.beginPath()
 
   g.arc(0,0,126,-PI/2,-PI/2+(s<-3?a%(2*PI):Math.max(0,a)));g.stroke()
-  g.rotate(a);g.fillStyle='#ffab63';g.beginPath();g.moveTo(0,-142);g.lineTo(-6,-104);g.lineTo(6,-104);g.closePath();g.fill();g.rotate(-a)
+  g.rotate(a);g.fillStyle='#c44913';g.beginPath();g.moveTo(0,-142);g.lineTo(-6,-104);g.lineTo(6,-104);g.closePath();g.fill();g.rotate(-a)
   const photo=s>=0&&(photos[beat]||photos[12])
   if(photo){
    const factor=209/Math.hypot(photo.naturalWidth,photo.naturalHeight)
    const w=photo.naturalWidth*factor,h=photo.naturalHeight*factor
    g.drawImage(photo,-w/2,-h/2,w,h)
   }else{
-  g.fillStyle='#f4eade';g.font='italic 84px Didot,serif'
+  g.fillStyle='#302c26';g.font='italic 84px Didot,serif'
   g.fillText(s<-3?String(selected+1).padStart(2,'0'):s<0?Math.ceil(-s):String(beat+1).padStart(2,'0'),0,-7)
-  g.font='13px monospace';g.fillStyle='#ffa869'
-  g.fillText(s<-3?months[selected]:s<0?'PREPARA':months[beat],0,49)
+  g.font='16px monospace';g.fillStyle='#a94419'
+  g.fillText(s<-3?'月':s<0?'准备':'月',0,49)
   }
   g.restore()
  }
@@ -427,24 +433,24 @@ function draw(t,s,year){
  if(s>=35.8)continue
  r+=2.4+.7*sin(t*1.6-i*.52)+lean*2*sin(i)
  if(s< -3&&selected===i){
-  g.strokeStyle='#e6bd8d';g.lineWidth=1;g.beginPath();g.arc(x,y,39+sin(t*2),0,2*PI);g.stroke()
+  g.strokeStyle='#b64716';g.lineWidth=1;g.beginPath();g.arc(x,y,39+sin(t*2),0,2*PI);g.stroke()
  }
  if(q>=0){
   g.save();g.textAlign='center';g.textBaseline='middle'
-  g.fillStyle=q<3?'#ffac65':'#ab9588';g.font='italic 28px Didot,serif'
+  g.fillStyle=q<3?'#b94412':'#756b61';g.font='italic 28px Didot,serif'
   g.fillText(i+1,x,y)
-  g.strokeStyle=q<3?'#ff9841':'#634f42';g.lineWidth=q<3?2:1
+  g.strokeStyle=q<3?'#c84218':'#b5a899';g.lineWidth=q<3?2:1
   g.beginPath();g.arc(x,y,29,0,2*PI);g.stroke();g.restore()
  }
- if(q<0&&q>-.9){r*=1+.12*sin((q+.9)*3.49);g.strokeStyle='#ffdcad';g.lineWidth=1.5;g.beginPath();g.arc(x,y,r+5,0,PI*2);g.stroke()}
+ if(q<0&&q>-.9){r*=1+.12*sin((q+.9)*3.49);g.strokeStyle='#d4510e';g.lineWidth=1.5;g.beginPath();g.arc(x,y,r+5,0,PI*2);g.stroke()}
  if(q<0){paintGrape(g,i,x,y,r,t)
- if(s< -3&&(wishes[i]||photos[i])){g.fillStyle='#fff2d6';g.font='17px serif';g.textAlign='center';g.fillText('✦',x+23,y-16);g.textAlign='start'}
+ if(s< -3&&(wishes[i]||photos[i])){g.fillStyle='#502618';g.font='17px serif';g.textAlign='center';g.fillText('✦',x+23,y-16);g.textAlign='start'}
  continue}
  if(q>1.65)continue
  g.globalAlpha=Math.max(0,1-q*1.4);paintGrape(g,i,x,y,r,t);g.globalAlpha=1
  g.font='9px monospace';const letters=Array.from(wishes[i])
  for(let j=0;j<420;j++){let a=j*39.4,d=r*Math.sqrt(j/420),v=sin(j*237)
- g.fillStyle='rgba(255,'+(123+80*v)+',47,'+(1-q/1.65)+')'
+ g.fillStyle='rgba(199,'+(72+50*v)+',22,'+(1-q/1.65)+')'
  g.fillText(j%47===0&&letters.length?letters[(j/47)%letters.length]:j%3?'·':'01'[j%2],x+cos(a)*(d+q*(88+65*v)),y+sin(a)*(d+q*97)-q*q*125)}
  }
 }
@@ -483,13 +489,13 @@ let loading
 function soundOn(){
  audio??=new AudioContext()
  audio.resume();enabled=true
- $('sound').textContent='声音　ON ◉'
+ $('sound').textContent='声音　开 ◉'
  if(!loading)loading=fetch('midnight.mp3').then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b)).then(b=>music=b).catch(()=>{loading=null;$('sound').textContent='仅钟声 ◉'})
 }
 $('sound').onclick=()=>{
  muted=enabled
  if(!enabled){soundOn();return}
- enabled=false;resetAudio();$('sound').textContent='声音　OFF ◌'
+ enabled=false;resetAudio();$('sound').textContent='声音　关 ◌'
 }
 $('zone').onclick=()=>{madrid=!madrid;location.hash=madrid?"madrid":"local";sim=null}
 $('preview').onclick=()=>{if(sim===null&&!muted)soundOn();sim=sim===null?Date.now():null;last=-1}
@@ -510,13 +516,15 @@ function tick(){
  main.classList.toggle('play',active)
  if(active&&editor.open){if(output.open)output.close();if(picker.open)picker.close();editor.close()}
  $('openList').hidden=active
+ const filled=completed()
+ put('wishAction',filled===12?'查看十二个愿望':filled?'继续写愿望':'写下十二个愿望')
  $('saved').hidden=!active||!n||done
  $('cue').hidden=$('progress').hidden=!active
  $('zone').disabled=active
  put('saved',wishes[n-1]||'')
- const total=wishes.filter((w,i)=>w||photos[i]).length
+ const total=filled
  put('hint',done?'愿你所愿，皆有回响':active?(n?'慢慢吃，不用追赶钟声':'准备好十二颗葡萄'):
-  (total===12?'十二个愿望已写好':'已填 '+total+' / 12'+(photos[12]?' · 已附整页照片':''))+' · '+(persistent?'仅保存在本机':'临时保存，刷新会丢失'))
+  (photos[12]?'已附整页照片 · ':'')+(persistent?'愿望和照片仅保存在本机':'临时保存，刷新会丢失'))
  if(n!==last||done&&$("cue").textContent!=="¡Feliz año!"||!n){
  $('cue').textContent=done?'¡Feliz año!':n?String(n).padStart(2,'0'):String(Math.ceil(-s))
  if(n&&!done){let tag=document.createElement('span');tag.textContent=' / 12　'+n+' 月 · '+months[n-1];$('cue').append(tag)}
@@ -526,9 +534,9 @@ function tick(){
  $('preview').disabled=live>=-3&&live<60;put('label',(sim!==null?'试播 · ':'')+(s<0?(days?days+' 天后 · ':'')+'距零点':done?'新年快乐':'午夜钟声'))
  put('clock',done?'¡Feliz año!':[Math.floor(secs/3600)%24,Math.floor(secs/60)%60,secs%60].map(v=>('0'+v).slice(-2)).join(':'))
  put('zone',madrid?'马德里时间 ⇄':'本地时间 ⇄')
- put('month',done?'FELIZ AÑO NUEVO':n?months[n-1]:'UVAS DE LA SUERTE')
- put('count',done?String(y):('0'+(12-n)).slice(-2)+' / 12')
- put('year',(y-1)+' → '+y)
+ put('month','已写愿望')
+ put('count',total+' / 12')
+ put('year',String(y))
  put('preview',sim!==null?'■　退出试播':live>=-3&&live<60?'●　跨年现场':'▷　试播十二响')
  syncAudio(s);draw(now/1000,s,y);requestAnimationFrame(tick)
 }

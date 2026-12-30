@@ -12,7 +12,30 @@ function makeStock(){
  return a
 }
 const paper=makeStock()
-editor.style.backgroundImage='url('+paper.toDataURL()+')'
+const grain='url('+paper.toDataURL()+')'
+for(const sheet of [document.body,editor,picker,$('printView')]){
+ sheet.style.backgroundImage=grain
+ sheet.style.backgroundSize='210px'
+}
+const cache=[]
+function grapePrint(i){
+ const label=wishes[i]||''
+ if(cache[i]?.label===label)return cache[i].image
+ const image=surface(216,216),c=image.getContext('2d')
+ c.drawImage(prints[i],0,0)
+ c.globalCompositeOperation='source-atop'
+ c.fillStyle=stock;c.globalAlpha=label?.28:.14;c.fillRect(0,0,216,216)
+ const chars=Array.from(label||('UVAS'+number(i)))
+ c.textAlign='center';c.textBaseline='middle'
+ c.font='bold 15px monospace'
+ for(let j=0;j<14;j++)for(let k=0;k<14;k++){
+  c.fillStyle=(j+k>15?'#922906':'#b23a0b')
+  c.globalAlpha=label?.9:.22
+  c.fillText(chars[(j*14+k)%chars.length],k*16+4,j*16+4)
+ }
+ cache[i]={label,image}
+ return image
+}
 const number=i=>String(i+1).padStart(2,'0')
 const centers=[[128,120],[170,116],[209,130],[92,133],[73,169],[116,190],[186,175],[136,224],[113,158],[156,151],[146,186],[143,126]]
 function cluster(c,t,print=false){
@@ -28,20 +51,9 @@ function cluster(c,t,print=false){
   'M166 84 Q211 51 234 16'
  ])c.stroke(new Path2D(path))
  c.textAlign='center';c.textBaseline='middle'
- const any=completed()
  centers.forEach(([x,y],i)=>{
-  const lit=!!wishes[i]||photos[i],r=27+sin(i*37)*2
-  const chars=Array.from(wishes[i]||('UVAS'+number(i)))
   c.save();c.translate(x,y+(print?0:1.8*sin(i+t*1.4)));c.rotate(tilt[i])
-  c.beginPath();c.ellipse(0,0,r*.92,r*1.07,0,0,2*PI);c.clip()
-  c.fillStyle=stock;c.fillRect(-32,-32,64,64)
-  c.font='bold 5px monospace'
-  for(let row=-7;row<=7;row++)for(let k=-6;k<=6;k++){
-   const v=sin(i*42+row*5+k*35)
-   c.fillStyle=lit?(row+k>3?'#932805':'#ea5010'):(any?'#7c776a':'#b9501d')
-   c.globalAlpha=lit?.94:.8+v*.14
-   c.fillText(lit?chars[(k+7+(row+8)*13)%chars.length]:v>.6?'+':v<-.35?'·':number(i)[k%2===0?0:1],k*4.4,row*4.4)
-  }
+  c.drawImage(grapePrint(i),-32,-32,64,64)
   c.restore()
  })
  c.restore()
@@ -119,7 +131,7 @@ function renderPoster(){
  for(let i=0;i<12;i++){
   const x=112+width*(i+.5)/12
   c.save();c.translate(x,2330);c.rotate(tilt[i])
-  if(wishes[i]||photos[i]||onlyPage)c.drawImage(prints[i],-28,-28,56,56)
+  if(wishes[i]||photos[i]||onlyPage)c.drawImage(grapePrint(i),-28,-28,56,56)
   else{c.strokeStyle='#a69584';c.lineWidth=2;c.beginPath();c.ellipse(0,0,20,24,0,0,2*PI);c.stroke()}
   c.restore()
  }
