@@ -76,7 +76,6 @@ dialog::backdrop{background:#000c}
 #cover h2 span{display:block;margin:0 0 4% -1%;font:italic 400 min(22vw,121px)/.84 Didot,"Times New Roman",serif;letter-spacing:-.087em}
 #notice{font-size:11px;letter-spacing:.025em;color:#b8ad9d;line-height:1.55;padding-top:9px;max-width:69%}
 #whole{width:100%;min-height:48px;padding:0;gap:10px;font-size:13px;color:var(--rust);border-top:1px solid #635345;border-bottom:1px solid #635345}
-#whole svg{position:static;width:19px;height:19px;transform:none;opacity:1}
 #whole b{margin-left:auto;font:18px Didot,serif}
 .entry{gap:12px;min-height:clamp(56px,7.2dvh,68px);position:relative}
 .entry:after{content:"";position:absolute;bottom:0;left:0;right:0;height:1px;background:#302b25}
@@ -232,7 +231,7 @@ header .theme,#bar .theme{margin-left:auto;margin-right:clamp(12px,4vw,24px)}
 <div id="ritual">
 <div id="cue" aria-live="polite" hidden></div>
 <div id="progress" hidden></div>
-<button id="openList"><span id="wishAction">写下十二个愿望</span><b id="entryLabel">拍照 / 填写 ↗</b></button>
+<button id="openList"><span id="wishAction">写下十二个愿望</span><b id="entryLabel">填写 ↗</b></button>
 <div id="saved" aria-live="polite" hidden></div>
 <small id="hint"></small>
 </div>
@@ -246,7 +245,7 @@ header .theme,#bar .theme{margin-left:auto;margin-right:clamp(12px,4vw,24px)}
 <h2 id="listTitle"><span lang="es">Deseos</span>十二个月的愿望</h2>
 <small id="notice" role="status"></small></div>
 <label id="priority">最想先实现的愿望<select id="first"><option value="">按月份顺序</option></select></label>
-<button id="whole"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 6h5l2-3h6l2 3h5v15H2Z"/><circle cx="12" cy="13" r="4"/></svg>拍下手写清单<b>↗</b></button></div>
+<button id="whole" hidden>查看已存的清单照片<b></b></button></div>
 <div id="press"><small><span id="filledCount"></span> · 仅存本机</small><button id="make">预览海报 ↗</button></div>
 </dialog>
 <dialog id="printView" aria-label="愿望海报">
@@ -256,8 +255,8 @@ header .theme,#bar .theme{margin-left:auto;margin-right:clamp(12px,4vw,24px)}
 </dialog>
 <dialog id="picker" aria-labelledby="photoTitle">
 <h3 id="photoTitle"></h3><img id="large" alt="愿望照片" hidden>
-<button id="shoot">拍照</button><button id="album">从相册选</button><button id="remove">移除</button><button id="cancel">取消</button>
-<input hidden type="file" id="camera" accept="image/*" capture="environment"><input hidden type="file" id="file" accept="image/*">
+<button id="album">从相册选</button><button id="remove">移除</button><button id="cancel">取消</button>
+<input hidden type="file" id="file" accept="image/*">
 </dialog>
 <script>
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),{sin,cos,PI,random,pow}=Math
@@ -429,6 +428,7 @@ const entries=fruit.map((_,i)=>{
 })
 function showPhoto(i,img){
  photos[i]=img;tally()
+ if(i===12)$('whole').hidden=!img
  let el=i===12?$('whole').lastElementChild:entries[i].button
  if(img)el.replaceChildren(img)
  else if(i===12)el.textContent='↗'
@@ -443,7 +443,8 @@ async function imageFrom(blob){
 function choosePhoto(i){
  if(busy)return
  photoIndex=i
- put('photoTitle',i===12?'整页照片 · 未配图的月份共用':(i+1)+' 月的照片')
+ $('album').hidden=i===12
+ put('photoTitle',i===12?'已存的清单照片':(i+1)+' 月的照片')
  $('remove').hidden=$('large').hidden=!photos[i]
  if(photos[i])$('large').src=photos[i].src
  picker.showModal()
@@ -472,11 +473,10 @@ async function changePhoto(file){
  finally{busy=false;updateNotice()}
 }
 $('whole').onclick=()=>choosePhoto(12)
-$('shoot').onclick=()=>$('camera').click()
 $('album').onclick=()=>$('file').click()
 $('cancel').onclick=()=>picker.close()
 $('remove').onclick=()=>changePhoto(null)
-for(let input of [$('camera'),$('file')])input.onchange=()=>{
+$('file').onchange=({target:input})=>{
  const f=input.files[0];input.value='';if(f)changePhoto(f)
 }
 function openEditor(i){
@@ -713,7 +713,7 @@ function tick(){
  $('cue').hidden=$('progress').hidden=!active
  $('zone').disabled=active
  put('saved',wishes[n-1]||'')
- put('entryLabel',compact&&filled?filled+' / 12  ↗':'拍照 / 填写 ↗')
+ put('entryLabel',compact&&filled?filled+' / 12  ↗':'填写 ↗')
  const total=filled
  put('hint',done?'':active?(n?'慢慢吃，不用追赶钟声':'准备好十二颗葡萄'):
   (photos[12]?'已附整页照片 · ':'')+(persistent?'愿望和照片仅保存在本机':'临时保存，刷新会丢失'))
