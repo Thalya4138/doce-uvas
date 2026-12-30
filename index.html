@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Las Doce Uvas · 十二颗幸运葡萄</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="preload" as="image" href="muscat.webp"><title>Las Doce Uvas · 十二颗幸运葡萄</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#060605;color:#eeeae1;font:12px/1.35 'Courier New',"PingFang SC",monospace;overflow:hidden;--o:#ff7928;--edge:clamp(19px,3vw,60px)}main{height:100svh;min-height:420px;position:relative;isolation:isolate}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 header,footer{position:absolute;left:var(--edge);right:var(--edge);display:flex;justify-content:space-between;align-items:center}header{top:4%}footer{bottom:4%}button{background:transparent;border:0;color:inherit;font:inherit;padding:12px 0;cursor:pointer}button:hover,button:focus-visible,b{color:var(--o)}b{font-weight:400}h1{position:absolute;top:6%;width:100%;text-align:center;margin:0;font:normal min(15.5svh,13vw)/.72 Didot,'Bodoni 72','Times New Roman',serif;letter-spacing:-.092em;pointer-events:none;transform:scaleX(1.13);transform-origin:center;left:0}i{display:block;font-family:Didot,'Times New Roman',serif;font-weight:400;font-size:1.08em;letter-spacing:-.105em;transform:translateX(-.04em)}main{overflow:hidden}svg{position:absolute;width:3.3em;height:1.1em;left:50%;top:.58em;transform:translateX(-50%);opacity:.76}
@@ -105,22 +105,20 @@ const fruit=Array.from({length:12},(_,i)=>{
  return [164*sin(a),-164*cos(a),32]
 })
 function surface(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;return a}
-function berry(k){
- let a=surface(264,264),g=a.getContext('2d'),p=g.createImageData(264,264)
- for(let j=0;j<264;j++)for(let i=0;i<264;i++){
- let x=(i-132)/121,y=(j-132)/126,r=x*x+y*y+.016*(random()-.5)+.009*sin(9*x+2*y)
- if(r>1)continue
- let z=Math.sqrt(1-r),l=Math.max(0,-.53*x-.64*y+.5*z),spot=Math.exp(-((x+.38)**2*35+(y+.54)**2*89)),rim=pow(1-z,3)
- let grain=(random()+random()-1)*66+12*sin(i*1.7+j*.73)+9*cos(j*2.1-i*.8),v=sin(k*9)*.12+.77
- let t=(264*j+i)*4,glow=Math.exp(-((x-.33)**2+(y-.56)**2)*4)
- p.data[t]=v*(78+234*l+198*glow)+grain+rim*100+spot*110
- p.data[t+1]=v*(13+115*l*l+57*glow)+grain+rim*67+spot*110
- p.data[t+2]=6+grain*.7+spot*144+rim*46+26*pow(l,5)
- p.data[t+3]=255
- }
- g.putImageData(p,0,0);return a
+// Twelve backlit muscat grapes in a four-by-three transparent atlas.
+const atlas=new Image()
+atlas.src='muscat.webp'
+const tilt=[-.31,.14,-.49,.08,-.14,-.58,.18,-.35,.25,-.52,-.15,-.38]
+const cells=[1,7,4,10,6,3,0,8,9,5,2,11]
+function paintGrape(g,i,x,y,r,t){
+ if(!atlas.naturalWidth)return
+ const k=cells[i],w=atlas.naturalWidth/4,h=atlas.naturalHeight/3
+ g.save()
+ g.translate(x,y)
+ g.rotate(tilt[i]+.035*sin(t*1.15+i)+lean*.14)
+ g.drawImage(atlas,k%4*w,Math.floor(k/4)*h,w,h,-r,-r,r*2,r*2)
+ g.restore()
 }
-const sprites=fruit.map((_,i)=>berry(i))
 function layout(){
  W=innerWidth;H=document.querySelector('main').clientHeight;D=Math.min(2,devicePixelRatio);canvas.width=W*D;canvas.height=H*D;compact=W/H<=1.1
  scale=Math.min(W/442,H/(compact?1095:815));cy=H*(compact?.434:.497)
@@ -336,9 +334,9 @@ function draw(t,s,year){
  for(let i=0;i<12;i++){
  let [x,y,r]=fruit[i],q=s-3*i
  if(s>=35.8)continue
- r+=1.6*sin(t*2-i*.52)+lean*4*sin(i)
+ r+=2.4+.7*sin(t*1.6-i*.52)+lean*2*sin(i)
  if(s< -3&&selected===i){
-  g.strokeStyle='#ffcca0';g.lineWidth=1.6;g.beginPath();g.arc(x,y,37+sin(t*3),0,2*PI);g.stroke()
+  g.strokeStyle='#e6bd8d';g.lineWidth=1;g.beginPath();g.arc(x,y,39+sin(t*2),0,2*PI);g.stroke()
  }
  if(q>=0){
   g.save();g.textAlign='center';g.textBaseline='middle'
@@ -348,11 +346,11 @@ function draw(t,s,year){
   g.beginPath();g.arc(x,y,29,0,2*PI);g.stroke();g.restore()
  }
  if(q<0&&q>-.9){r*=1+.12*sin((q+.9)*3.49);g.strokeStyle='#ffdcad';g.lineWidth=1.5;g.beginPath();g.arc(x,y,r+5,0,PI*2);g.stroke()}
- if(q<0){g.drawImage(sprites[i],x-r*1.06,y-r*1.11,r*2.12,r*2.22)
- if(s< -3&&(wishes[i]||photos[i])){g.fillStyle='#fff2d6';g.font='24px serif';g.textAlign='center';g.fillText('✦',x,y+8);g.textAlign='start'}
+ if(q<0){paintGrape(g,i,x,y,r,t)
+ if(s< -3&&(wishes[i]||photos[i])){g.fillStyle='#fff2d6';g.font='17px serif';g.textAlign='center';g.fillText('✦',x+23,y-16);g.textAlign='start'}
  continue}
  if(q>1.65)continue
- g.globalAlpha=Math.max(0,1-q*1.4);g.drawImage(sprites[i],x-r,y-r,r*2,r*2);g.globalAlpha=1
+ g.globalAlpha=Math.max(0,1-q*1.4);paintGrape(g,i,x,y,r,t);g.globalAlpha=1
  g.font='9px monospace';const letters=Array.from(wishes[i])
  for(let j=0;j<420;j++){let a=j*39.4,d=r*Math.sqrt(j/420),v=sin(j*237)
  g.fillStyle='rgba(255,'+(123+80*v)+',47,'+(1-q/1.65)+')'
