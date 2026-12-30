@@ -210,17 +210,23 @@ header .theme,#bar .theme{margin-left:auto;margin-right:clamp(12px,4vw,24px)}
  }
 }
 @media(max-height:519px){body{overflow-y:auto}}
-#priority{display:flex;justify-content:space-between;align-items:center;color:var(--secondary);font-size:13px;border-bottom:1px solid var(--hair)}
-#first{background:transparent;border:0;color:var(--accent);font:inherit;min-height:44px;text-align-last:right}
 .finale aside,.finale section,.finale #ritual{visibility:hidden}
-#ending{position:absolute;top:51%;left:50%;transform:translate(-50%,-50%);width:min(82%,480px);text-align:center;pointer-events:none}
-#ending strong{font:italic min(23vw,13svh)/1 Didot,"Times New Roman",serif;letter-spacing:-.065em;color:var(--accent)}
-#ending small{margin:3svh 0 1.4svh;font-size:13px;letter-spacing:.18em;color:var(--secondary)}
-#ending p{margin:0;font:clamp(19px,3svh,29px)/1.65 "Songti SC","Noto Serif CJK SC",serif;overflow-wrap:anywhere;text-wrap:balance}
+#ending{position:absolute;top:54%;left:50%;transform:translate(-50%,-50%);width:min(86%,510px);text-align:center}
+#ending strong{font:italic min(21vw,11svh)/1 Didot,"Times New Roman",serif;letter-spacing:-.065em;color:var(--accent)}
+#slip{display:block;width:100%;padding:2.4svh 0 1svh}
+#origin{font:12px "Courier New",monospace;letter-spacing:.13em;color:var(--accent)}
+#blessing{display:block;margin:1.6svh auto 0;font:italic clamp(24px,min(8vw,4.4svh),40px)/1.15 Didot,"Times New Roman",serif;text-wrap:balance}
+#blessing:is(:lang(ja),:lang(ko)){font:normal clamp(19px,3.5svh,29px)/1.45 serif;overflow-wrap:anywhere}
+#translation{display:block;min-height:44px;padding-top:1.8svh;font:16px/1.5 "Songti SC",serif;color:var(--ink)}
+#slip[aria-expanded=false] #translation{font:12px/2 monospace;letter-spacing:.14em;color:var(--secondary)}
+#again{font-size:12px;letter-spacing:.12em;padding:0 14px;color:var(--accent)}
+#again canvas{position:static;display:block;margin:0 auto 4px;width:43px;height:43px}
+@media(max-height:510px){.finale h1{visibility:hidden}#ending{top:50%}#ending strong{display:none}}
 @media(prefers-reduced-motion:no-preference){
- #ending:not([hidden]){animation:reveal 1.1s ease-out both}
- #ending p{animation:reveal 1.1s .45s ease-out both}
+ #ending:not([hidden]),#slip[aria-expanded=true] #translation{animation:reveal .65s ease-out both}
+ #again canvas{animation:sway 3s ease-in-out infinite alternate}
 }
+@keyframes sway{from{transform:rotate(-11deg)}to{transform:translateY(-3px) rotate(9deg)}}
 @keyframes reveal{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
 </style>
 <main><canvas></canvas><canvas id="ascii" aria-hidden="true"></canvas><div id="dialSpace"></div>
@@ -235,7 +241,13 @@ header .theme,#bar .theme{margin-left:auto;margin-right:clamp(12px,4vw,24px)}
 <div id="saved" aria-live="polite" hidden></div>
 <small id="hint"></small>
 </div>
-<div id="ending" aria-live="polite" hidden><strong id="newYear"></strong><small id="lead"></small><p id="firstWish"></p></div>
+<div id="ending" hidden>
+<strong id="newYear"></strong>
+<button id="slip" aria-expanded="false" aria-controls="translation" aria-live="polite">
+<small id="origin"></small><span id="blessing"></span><span id="translation"></span>
+</button>
+<button id="again"><canvas id="luckyGrape" width="216" height="216" aria-hidden="true"></canvas>再抽一签</button>
+</div>
 <footer><button id="preview">▷　试播十二响</button><button id="zone"></button><span id="legend"></span></footer>
 </main>
 <dialog id="editor" autofocus aria-labelledby="listTitle">
@@ -244,7 +256,6 @@ header .theme,#bar .theme{margin-left:auto;margin-right:clamp(12px,4vw,24px)}
 <div id="cover"><canvas id="vine" width="720" height="800" aria-hidden="true"></canvas>
 <h2 id="listTitle"><span lang="es">Deseos</span>十二个月的愿望</h2>
 <small id="notice" role="status"></small></div>
-<label id="priority">最想先实现的愿望<select id="first"><option value="">按月份顺序</option></select></label>
 <button id="whole" hidden>查看已存的清单照片<b></b></button></div>
 <div id="press"><small><span id="filledCount"></span> · 仅存本机</small><button id="make">预览海报 ↗</button></div>
 </dialog>
@@ -487,18 +498,11 @@ function openEditor(i){
 $('openList').onclick=()=>openEditor()
 $('finish').onclick=()=>editor.close()
 editor.onclose=()=>{wish=wishes[selected];if(wish)savedAt=performance.now()}
-const first=$('first')
-entries.forEach((_,i)=>first.add(new Option((i+1)+' 月',String(i+1))))
-first.onchange=()=>{
- try{localStorage.setItem(yearKey+'-first',first.value)}
- catch{put('notice','选择仅本次有效')}
-}
 function loadWish(y){
  yearKey='doce-'+y;put('issue',String(y))
  persistent=true
  wishes=Array(12).fill('')
  try{
-  first.value=localStorage.getItem(yearKey+"-first")||""
   const stored=localStorage.getItem(yearKey+'-months')
   if(stored){
    const data=JSON.parse(stored)
@@ -680,12 +684,58 @@ $('sound').onclick=()=>{
  enabled=false;resetAudio();$('sound').textContent='声音　关 ◌'
 }
 $('zone').onclick=()=>{madrid=!madrid;location.hash=madrid?"madrid":"local";sim=null}
-$('preview').onclick=()=>{if(sim===null&&!muted)soundOn();sim=sim===null?Date.now():null;last=-1}
+const fortunes=[
+ ['es','Español','¡Hasta el próximo diciembre!','下个十二月见！'],
+ ['it','Italiano','Che la vita ti sorrida!','愿生活对你微笑！'],
+ ['fr','Français','Que du bonheur !','愿你满心欢喜！'],
+ ['ja','日本語','いいこと、いっぱいありますように。','希望有好多好多好事发生。'],
+ ['en','English','Good things are on their way.','好事正在来的路上。'],
+ ['pt','Português','Que seja doce!','愿一切甜甜的！'],
+ ['ko','한국어','행복만 가득하길!','愿你的日子里满是幸福！'],
+ ['de','Deutsch','Viel Glück!','祝你好运！'],
+ ['nl','Nederlands','Alle goeds!','愿一切都好！'],
+ ['fi','Suomi','Paljon onnea!','祝你好运连连！'],
+ ['sv','Svenska','All lycka till dig!','把所有好运都送给你！'],
+ ['ca','Català','Que es compleixin els teus somnis!','愿你梦想成真！']
+]
+let bag=[],pick=-1,painted=null,holding=0,dismissed=0
+function drawSlip(){
+ // Draw without replacement and avoid a repeat across rounds.
+ const refill=!bag.length
+ if(refill)bag=fortunes.map((_,i)=>i).filter(i=>i!==pick)
+ const prior=pick
+ pick=bag.splice(Math.floor(random()*bag.length),1)[0]
+ if(prior>=0&&refill)bag.push(prior)
+ const [lang,name,line]=fortunes[pick]
+ put('origin','Nº '+String(pick+1).padStart(2,'0')+' / '+name.toUpperCase())
+ $('blessing').lang=lang
+ if(lang==='ja'){
+  const [start,end]=line.split('、')
+  $('blessing').replaceChildren(start+'、',document.createElement('br'),end)
+ }else put('blessing',line)
+ $('slip').setAttribute('aria-expanded','false')
+ put('translation','轻触签文，看中文')
+ painted=null
+}
+$('slip').onclick=()=>{
+ $('slip').setAttribute('aria-expanded','true')
+ put('translation',fortunes[pick][3])
+}
+$('again').onclick=drawSlip
+if(location.hash==='#fortune')sim=Date.now()-43000
+$('preview').onclick=()=>{
+ if(holding){dismissed=holding;holding=0}
+ else if(sim!==null){
+  sim=null
+  if(location.hash==='#fortune')history.replaceState(null,'',location.pathname+location.search)
+ }else{if(!muted)soundOn();sim=Date.now()}
+ last=-1
+}
 const months='ENERO FEBRERO MARZO ABRIL MAYO JUNIO JULIO AGOSTO SEPTIEMBRE OCTUBRE NOVIEMBRE DICIEMBRE'.split(' ')
 function eventTime(now){
  let y=madrid?new Date(now+36e5).getUTCFullYear():new Date(now).getFullYear()
  let jan=v=>madrid?Date.UTC(v,0,1)-36e5:+new Date(v,0,1)
- if(now-jan(y)>=60000)y++
+ if(dismissed===y||now-jan(y)>=60000&&holding!==y)y++
  return [jan(y),y]
 }
 function put(id,val){if($(id).textContent!==val)$(id).textContent=val}
@@ -699,12 +749,17 @@ function tick(){
  main.classList.toggle('finale',done)
  const reveal=done&&(reducedMotion.matches||s>=39)
  if(reveal&&$('ending').hidden){
-  const line=wishes[Number(first.value)-1]||wishes.find(Boolean)
+  if(sim===null)holding=y
   put('newYear',String(y))
-  put('lead',line?'愿最先实现的是':'¡Feliz año!')
-  put('firstWish',line||'新年快乐')
+  drawSlip()
  }
  $('ending').hidden=!reveal
+ if(reveal&&painted!==prints){
+  const ctx=$('luckyGrape').getContext('2d')
+  ctx.clearRect(0,0,216,216)
+  ctx.drawImage(prints[pick],0,0)
+  painted=prints
+ }
  if(active&&editor.open){if(output.open)output.close();if(picker.open)picker.close();editor.close()}
  $('openList').hidden=active
  const filled=completed()
@@ -723,13 +778,13 @@ function tick(){
  }
  if(n!==last){$('cue').getAnimations().forEach(a=>a.currentTime=0);last=n;$('progress').innerHTML=Array.from({length:12},(_,i)=>'<em class="'+(i<n?'off':'')+'"></em>').join('')}
  let secs=s<0?Math.ceil(-s):Math.floor(s),days=Math.floor(secs/86400)
- $('preview').disabled=live>=-3&&live<60;put('label',(sim!==null?'试播 · ':'')+(s<0?'距新年'+(days?' '+days+' 天':''):done?'新年快乐':'午夜钟声'))
+ $('preview').disabled=!holding&&live>=-3&&live<60;put('label',(sim!==null?'试播 · ':'')+(s<0?'距新年'+(days?' '+days+' 天':''):done?'新年快乐':'午夜钟声'))
  put('clock',done?'¡Feliz año!':[Math.floor(secs/3600)%24,Math.floor(secs/60)%60,secs%60].map(v=>('0'+v).slice(-2)).join(':'))
  put('zone',madrid?'马德里时间 ⇄':'本地时间 ⇄')
  put('month','已写愿望')
  put('count',total+' / 12')
  put('year',String(y))
- put('preview',sim!==null?'■　退出试播':live>=-3&&live<60?'●　跨年现场':'▷　试播十二响')
+ put('preview',holding?'收起幸运签':sim!==null?'■　退出试播':live>=-3&&live<60?'●　跨年现场':'▷　试播十二响')
  syncAudio(s);draw(now/1000,s);requestAnimationFrame(tick)
 }
 </script><script src="poster.js?v=grapes2"></script><script>
