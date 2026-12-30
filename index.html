@@ -1,4 +1,11 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Las Doce Uvas · 十二颗幸运葡萄</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#faf9ef">
+<script>
+const root=document.documentElement
+let night=false
+try{night=localStorage.getItem('doce-theme')==='night'}catch{}
+root.dataset.theme=night?'night':'day'
+</script>
+<title>Las Doce Uvas · 十二颗幸运葡萄</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf8ef;color:#302c26;font:12px/1.35 'Courier New',"PingFang SC",monospace;overflow:hidden;--o:#b64017;--edge:clamp(19px,3vw,60px)}main{height:100svh;min-height:420px;position:relative;isolation:isolate}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 header,footer{position:absolute;left:var(--edge);right:var(--edge);display:flex;justify-content:space-between;align-items:center}header{top:4%}footer{bottom:4%}button{background:transparent;border:0;color:inherit;font:inherit;padding:12px 0;cursor:pointer}button:hover,button:focus-visible,b{color:var(--o)}b{font-weight:400}main{overflow:hidden}
@@ -142,9 +149,28 @@ dialog::backdrop{background:#2b201988}
 @media(max-height:540px) and (orientation:landscape){
  header{border:0}h1{top:1%;font-size:9svh}h1 small{font-size:10px}
 }
+
+:root{--ground:#faf9ef;--ink:#242d20;--accent:#426523;--secondary:#5d6655;--rule:#acb5a1;--hair:#d6d9cc;--tick:#939c85;--dot:#d2d9bf;--aura:#21331a55}
+:root[data-theme=night]{color-scheme:dark;--ground:#100f0e;--ink:#f3ecdb;--accent:#ff914d;--secondary:#b9b0a1;--rule:#66584c;--hair:#3d352d;--tick:#786c61;--dot:#57483d;--aura:#050403c9}
+body,#editor,#printView,#picker{background-color:var(--ground);color:var(--ink);--o:var(--accent);--paper:var(--ink);--rust:var(--accent);color-scheme:inherit}
+header,#bar,#openList,#editor #whole,#press{border-color:var(--rule)}
+small,#hint,#saveTip,#picker #cancel,#press small,#notice,.entry label,.pic,#make:disabled,.entry input::placeholder{color:var(--secondary)}
+h1 small,#cue span,#preview:hover{color:var(--ink)}
+.entry:after{background:var(--hair)}
+.entry:focus-within:after{background:var(--accent)}
+em.off{background:var(--dot)}
+#art{outline-color:var(--rule)}
+#withPhotos{accent-color:var(--accent)}
+dialog::backdrop{background:var(--aura)}
+.theme{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;min-width:54px;color:var(--ink)}
+.theme::before{content:"";width:13px;height:13px;border:1px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%);transition:transform .32s ease}
+[data-theme=night] .theme::before{transform:rotate(180deg)}
+header .theme,#bar .theme{margin-left:auto;margin-right:clamp(12px,4vw,24px)}
+#bar .theme,#printView .theme{color:var(--ink);font-size:13px}
+@media(max-width:355px){header,#edition{letter-spacing:0;font-size:10px}#printView nav button{padding-inline:3px}}
 </style>
 <main><canvas></canvas>
-<header><span><b id="year"></b>LAS DOCE UVAS</span><button id="sound">声音　关 ◌</button></header>
+<header><span><b id="year"></b>LAS DOCE UVAS</span><button type="button" class="theme"></button><button id="sound">声音　关 ◌</button></header>
 <h1><span lang="es">Deseos</span><small>十二颗葡萄，十二个愿望</small></h1>
 <aside><small id="label"></small><strong id="clock"></strong></aside>
 <section><small id="month"></small><strong id="count"></strong></section>
@@ -158,7 +184,7 @@ dialog::backdrop{background:#2b201988}
 <footer><button id="preview">▷　试播十二响</button><button id="zone"></button><span id="legend"></span></footer>
 </main>
 <dialog id="editor" autofocus aria-labelledby="listTitle">
-<div id="bar"><span id="edition"><b id="issue"></b>LAS DOCE UVAS</span><button id="finish">完成</button></div>
+<div id="bar"><span id="edition"><b id="issue"></b>LAS DOCE UVAS</span><button type="button" class="theme"></button><button id="finish">完成</button></div>
 <div id="rows">
 <div id="cover"><canvas id="vine" width="720" height="800" aria-hidden="true"></canvas>
 <h2 id="listTitle"><span lang="es">Deseos</span>十二个月的愿望</h2>
@@ -167,7 +193,7 @@ dialog::backdrop{background:#2b201988}
 <div id="press"><small><span id="filledCount"></span> · 仅存本机</small><button id="make">预览海报 ↗</button></div>
 </dialog>
 <dialog id="printView" aria-label="愿望海报">
-<nav><button id="back">← 修改</button><label id="photoOption"><input type="checkbox" id="withPhotos">附上照片</label><button id="leave">完成</button></nav>
+<nav><button id="back">← 修改</button><label id="photoOption"><input type="checkbox" id="withPhotos">附上照片</label><button type="button" class="theme"></button><button id="leave">完成</button></nav>
 <img id="art" alt="十二个月的愿望海报">
 <small id="saveTip" role="status"></small><div><button id="share">存到相册 ↗</button><a id="download">下载原图 ↓</a></div>
 </dialog>
@@ -186,7 +212,7 @@ const fruit=Array.from({length:12},(_,i)=>{
 function surface(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;return a}
 // Two offset ink plates, with a coarse halftone screen in the overlap.
 const tilt=[.36,-.32,.18,.55,-.4,-.11,.47,-.36,.24,-.4,.48,-.17]
-const prints=fruit.map((_,i)=>{
+const buildPrints=()=>fruit.map((_,i)=>{
  const a=surface(216,216),c=a.getContext('2d')
  c.translate(108,108)
  const width=80+5*sin(i*4),height=90+3*cos(i*3)
@@ -199,11 +225,11 @@ const prints=fruit.map((_,i)=>{
   }
   c.closePath();c.fillStyle=color;c.fill()
  }
- plate(5,5,'#c82614')
- plate(-3,0,['#ff7d1c','#ff6012','#ff922d','#ff7015'][i%4])
+ plate(5,5,night?'#c82614':'#49832d')
+ plate(-3,0,(night?['#ff7d1c','#ff6012','#ff922d','#ff7015']:['#b5da47','#9ace39','#c1de54','#9bd14d'])[i%4])
  c.clip()
  c.rotate(-.54+.19*sin(i))
- c.fillStyle='#c52a17'
+ c.fillStyle=night?'#c52a17':'#39762b'
  for(let y=-108;y<=108;y+=9){
   for(let x=-108;x<108;x+=9){
    const size=Math.min(6.6,(y+12+18*sin(.038*x+i)+x*.24)*.069)
@@ -211,7 +237,7 @@ const prints=fruit.map((_,i)=>{
    c.beginPath();c.arc(x,y,size,0,2*PI);c.fill()
   }
  }
- c.fillStyle='#ffce6c'
+ c.fillStyle=night?'#ffce6c':'#f1ffa4'
  c.beginPath();c.ellipse(-43,-47,5,14,.6,0,2*PI);c.fill()
  const ink=c.getImageData(0,0,216,216),p=ink.data
  for(let j=0;j<p.length;j+=4){
@@ -223,6 +249,7 @@ const prints=fruit.map((_,i)=>{
  c.putImageData(ink,0,0)
  return a
 })
+let prints
 function paintGrape(g,i,x,y,r,t){
  g.save()
  g.translate(x,y)
@@ -389,11 +416,11 @@ function draw(t,s,year){
  g.save()
  if(age<1.5){
   let letters=Array.from(wish)
-  g.font='17px serif';g.fillStyle='#bd4314';g.globalAlpha=1-age/1.5
+  g.font='17px serif';g.fillStyle=accent;g.globalAlpha=1-age/1.5
   letters.forEach((c,j)=>g.fillText(c,140*sin(j*5+age*3)*age,225-age*(150+90*cos(j*7))))
  }
  if(s>=35.8){
-  g.globalAlpha=Math.min(1,(s-35.8)/1.5);g.fillStyle='#cd4d16';g.font='italic 132px Didot,serif';g.textAlign='center';g.fillText(year,0,40)
+  g.globalAlpha=Math.min(1,(s-35.8)/1.5);g.fillStyle=accent;g.font='italic 132px Didot,serif';g.textAlign='center';g.fillText(year,0,40)
   for(let j=0;j<250;j++){
    let q=((s-35.8)*.37+j%3/3)%1,r=q*(116+80*sin(j*8))
    g.globalAlpha=1-q;g.font='12px monospace';g.fillText(j%4?'·':'✳',r*cos(j*23),r*sin(j*23)-76+q*q*80)
@@ -407,23 +434,23 @@ function draw(t,s,year){
   g.textAlign='center';g.textBaseline='middle'
   for(let k=0;k<60;k++){
    let a=k*PI/30
-   g.strokeStyle=k%5?'#aea399':'#524737';g.lineWidth=k%5?1:2
+   g.strokeStyle=k%5?tickInk:ink;g.lineWidth=k%5?1:2
    g.beginPath();g.moveTo(121*sin(a),-121*cos(a));let d=k%5?117:110;g.lineTo(d*sin(a),-d*cos(a));g.stroke()
   }
   let a=s< -3?(selected+1)*step:Math.min(12,beat+1+Math.max(0,(phase-.73)/.27)**2)*step
-  g.strokeStyle='#cd4d16';g.lineWidth=2;g.beginPath()
+  g.strokeStyle=accent;g.lineWidth=2;g.beginPath()
 
   g.arc(0,0,126,-PI/2,-PI/2+(s<-3?a%(2*PI):Math.max(0,a)));g.stroke()
-  g.rotate(a);g.fillStyle='#c44913';g.beginPath();g.moveTo(0,-142);g.lineTo(-6,-104);g.lineTo(6,-104);g.closePath();g.fill();g.rotate(-a)
+  g.rotate(a);g.fillStyle=accent;g.beginPath();g.moveTo(0,-142);g.lineTo(-6,-104);g.lineTo(6,-104);g.closePath();g.fill();g.rotate(-a)
   const photo=s>=0&&(photos[beat]||photos[12])
   if(photo){
    const factor=209/Math.hypot(photo.naturalWidth,photo.naturalHeight)
    const w=photo.naturalWidth*factor,h=photo.naturalHeight*factor
    g.drawImage(photo,-w/2,-h/2,w,h)
   }else{
-  g.fillStyle='#302c26';g.font='italic 84px Didot,serif'
+  g.fillStyle=ink;g.font='italic 84px Didot,serif'
   g.fillText(s<-3?String(selected+1).padStart(2,'0'):s<0?Math.ceil(-s):String(beat+1).padStart(2,'0'),0,-7)
-  g.font='16px monospace';g.fillStyle='#a94419'
+  g.font='16px monospace';g.fillStyle=accent
   g.fillText(s<-3?'月':s<0?'准备':'月',0,49)
   }
   g.restore()
@@ -433,24 +460,24 @@ function draw(t,s,year){
  if(s>=35.8)continue
  r+=2.4+.7*sin(t*1.6-i*.52)+lean*2*sin(i)
  if(s< -3&&selected===i){
-  g.strokeStyle='#b64716';g.lineWidth=1;g.beginPath();g.arc(x,y,39+sin(t*2),0,2*PI);g.stroke()
+  g.strokeStyle=accent;g.lineWidth=1;g.beginPath();g.arc(x,y,39+sin(t*2),0,2*PI);g.stroke()
  }
  if(q>=0){
   g.save();g.textAlign='center';g.textBaseline='middle'
-  g.fillStyle=q<3?'#b94412':'#756b61';g.font='italic 28px Didot,serif'
+  g.fillStyle=q<3?accent:secondary;g.font='italic 28px Didot,serif'
   g.fillText(i+1,x,y)
-  g.strokeStyle=q<3?'#c84218':'#b5a899';g.lineWidth=q<3?2:1
+  g.strokeStyle=q<3?accent:tickInk;g.lineWidth=q<3?2:1
   g.beginPath();g.arc(x,y,29,0,2*PI);g.stroke();g.restore()
  }
- if(q<0&&q>-.9){r*=1+.12*sin((q+.9)*3.49);g.strokeStyle='#d4510e';g.lineWidth=1.5;g.beginPath();g.arc(x,y,r+5,0,PI*2);g.stroke()}
+ if(q<0&&q>-.9){r*=1+.12*sin((q+.9)*3.49);g.strokeStyle=accent;g.lineWidth=1.5;g.beginPath();g.arc(x,y,r+5,0,PI*2);g.stroke()}
  if(q<0){paintGrape(g,i,x,y,r,t)
- if(s< -3&&(wishes[i]||photos[i])){g.fillStyle='#502618';g.font='17px serif';g.textAlign='center';g.fillText('✦',x+23,y-16);g.textAlign='start'}
+ if(s< -3&&(wishes[i]||photos[i])){g.fillStyle=ink;g.font='17px serif';g.textAlign='center';g.fillText('✦',x+23,y-16);g.textAlign='start'}
  continue}
  if(q>1.65)continue
  g.globalAlpha=Math.max(0,1-q*1.4);paintGrape(g,i,x,y,r,t);g.globalAlpha=1
  g.font='9px monospace';const letters=Array.from(wishes[i])
  for(let j=0;j<420;j++){let a=j*39.4,d=r*Math.sqrt(j/420),v=sin(j*237)
- g.fillStyle='rgba(199,'+(72+50*v)+',22,'+(1-q/1.65)+')'
+ g.fillStyle=night?'rgba(255,'+(140+55*v)+',53,'+(1-q/1.65)+')':'rgba(69,'+(126+40*v)+',20,'+(1-q/1.65)+')'
  g.fillText(j%47===0&&letters.length?letters[(j/47)%letters.length]:j%3?'·':'01'[j%2],x+cos(a)*(d+q*(88+65*v)),y+sin(a)*(d+q*97)-q*q*125)}
  }
 }
@@ -540,7 +567,7 @@ function tick(){
  put('preview',sim!==null?'■　退出试播':live>=-3&&live<60?'●　跨年现场':'▷　试播十二响')
  syncAudio(s);draw(now/1000,s,y);requestAnimationFrame(tick)
 }
-</script><script src="poster.js"></script><script>
+</script><script src="poster.js?v=grapes2"></script><script>
 tick()
 if(location.hash==='#wishes'&&!main.classList.contains('play'))openEditor()
 </script></html>
