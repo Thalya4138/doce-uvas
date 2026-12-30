@@ -4,10 +4,10 @@ function makeStock(){
  const a=surface(480,480),c=a.getContext('2d')
  c.fillStyle=stock;c.fillRect(0,0,480,480)
  for(let j=0;j<26000;j++){
-  c.fillStyle=night?(random()<.5?'#f0daff0a':'#0003'):(random()<.5?'#5265310b':'#fff9')
+  c.fillStyle=night?(random()<.5?'#fff2cc0a':'#0003'):(random()<.5?'#5265310b':'#fff9')
   c.fillRect(random()*480,random()*480,1.6,1.3)
  }
- c.fillStyle=night?'#dfc7ee2e':'#58733824'
+ c.fillStyle=night?'#eaccaa2e':'#58733824'
  for(let x=0;x<480;x+=24)for(let y=0;y<480;y+=24)c.fillRect(x,y,1.5,1.5)
  return a
 }
@@ -24,7 +24,7 @@ function applyTheme(){
  }
  for(const btn of document.querySelectorAll('.theme')){
   btn.textContent=night?'浅色':'深色'
-  btn.title=night?'切换到浅色青提':'切换到深色紫葡萄'
+  btn.title=night?'切换到浅色青提':'切换到深色红提'
   btn.setAttribute('aria-label',btn.title)
  }
  prints=buildPrints()
@@ -49,7 +49,7 @@ function grapePrint(i){
  c.textAlign='center';c.textBaseline='middle'
  c.font='bold 15px monospace'
  for(let j=0;j<14;j++)for(let k=0;k<14;k++){
-  c.fillStyle=night?(j+k>15?'#41164f':'#582163'):(j+k>15?'#295721':'#487719')
+  c.fillStyle=night?(j+k>15?'#822509':'#9f3007'):(j+k>15?'#295721':'#487719')
   c.globalAlpha=label?.9:.22
   c.fillText(chars[(j*14+k)%chars.length],k*16+4,j*16+4)
  }
