@@ -59,10 +59,10 @@ dialog::backdrop{background:#000c}
 #edition{font:11px 'Courier New',monospace;letter-spacing:.09em}
 #edition b{margin-right:10px}
 #bar button,#picker button{font-size:14px;color:var(--rust,#ff813c)}
-#finish:focus-visible{outline:1px dotted var(--rust);outline-offset:2px}
+#finish:focus-visible{text-decoration:underline;outline:none}
 #rows{overflow-y:auto;padding:0 var(--in) max(30px,env(safe-area-inset-bottom));scroll-padding:16px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#634e3d transparent}
 #cover{position:relative;isolation:isolate;padding:9% 0 7%}
-#cover canvas{inset:-3% -5% auto auto;width:50%;height:auto;transform:rotate(9deg)}
+#cover canvas{inset:-3% -5% auto auto;width:50%;height:auto;transform:rotate(6deg)}
 #cover h2{margin:0;font:400 16px/1.4 "PingFang SC",sans-serif;letter-spacing:.23em}
 #cover h2 span{display:block;margin:0 0 4% -1%;font:italic 400 min(22vw,121px)/.84 Didot,"Times New Roman",serif;letter-spacing:-.087em}
 #notice{font-size:11px;letter-spacing:.025em;color:#b8ad9d;line-height:1.55;padding-top:9px;max-width:69%}
@@ -90,6 +90,38 @@ dialog::backdrop{background:#000c}
 #picker button{margin:4px 10px}
 #picker #cancel{color:#c7c0b5}
 @media(max-width:540px){#editor{margin:auto auto 0}#editor[open]{height:96dvh;max-height:96dvh}}
+
+#editor{--paper:#322e28;--rust:#b64017;background-color:#faf8ef;background-size:210px;overflow:hidden;color-scheme:light}
+#bar{border-color:#bcb6a9}
+#edition b,#whole b{color:var(--rust)}
+#cover{padding:9% 0 8%}
+#cover h2{font-family:"Courier New","PingFang SC",monospace;font-size:17px}
+#notice,.entry label,.pic{color:#736b60}
+#whole{border-color:#bcb6a9}
+.entry:after{background:#d7d0c3}
+.entry input{font-family:"Courier New","PingFang SC",monospace}
+.entry input::placeholder{color:#827a6e}
+#rows{padding-bottom:20px}
+#editor .entry{-webkit-tap-highlight-color:transparent}
+#editor #cover h2{font-size:16px}
+#editor #cover h2 span{letter-spacing:-.07em}
+#editor #whole{border-top:1px dotted #a59e92}
+#editor #notice{max-width:62%}
+#press{flex:none;display:flex;align-items:center;justify-content:space-between;margin:0 var(--in);padding:3px 0 max(6px,env(safe-area-inset-bottom));border-top:1px solid #8d8375}
+#make{font-size:15px;color:var(--rust);transition:color .2s}
+#make:disabled{color:#887f71}
+#make.ready{font-weight:600}
+#press small{color:#645b50}
+#printView{width:min(100%,560px);max-height:100dvh;background:#151412;color:#f8f4e8;text-align:center;padding:0 5px max(10px,env(safe-area-inset-bottom))}
+#printView[open]{display:flex;flex-direction:column;align-items:center}
+#printView nav{width:94%;display:flex;align-items:center;justify-content:space-between;font-size:14px}
+#printView button,#download{padding:12px 8px}
+#art{height:auto;width:auto;max-height:calc(100dvh - 178px - env(safe-area-inset-bottom));max-width:96%;object-fit:contain;-webkit-touch-callout:default}
+#photoOption{display:flex;align-items:center;gap:5px;font-size:12px}
+#withPhotos{accent-color:#e3671b}
+#saveTip{letter-spacing:0;margin:14px 0 0}
+#download,#share{font:15px "PingFang SC",sans-serif;color:#ffa56e;text-decoration:none;display:inline-block}
+@media(prefers-reduced-motion:no-preference){#printView[open] #art{animation:unfold .55s ease-out}@keyframes unfold{from{opacity:0;transform:translateY(25px) rotate(-4deg) scale(.94)}}}
 </style>
 <main><canvas></canvas>
 <header><span><b>✳</b> NOCHEVIEJA<br><span id="year"></span></span><button id="sound">声音　OFF ◌</button></header>
@@ -105,13 +137,19 @@ dialog::backdrop{background:#000c}
 </div>
 <footer><button id="preview">▷　试播十二响</button><button id="zone"></button><span id="legend"></span></footer>
 </main>
-<dialog id="editor" aria-labelledby="listTitle">
-<div id="bar"><span id="edition"><b id="issue"></b>LAS DOCE UVAS</span><button id="finish" autofocus>完成 ↗</button></div>
+<dialog id="editor" autofocus aria-labelledby="listTitle">
+<div id="bar"><span id="edition"><b id="issue"></b>LAS DOCE UVAS</span><button id="finish">完成</button></div>
 <div id="rows">
-<div id="cover"><canvas id="vine" width="540" height="600" aria-hidden="true"></canvas>
+<div id="cover"><canvas id="vine" width="720" height="800" aria-hidden="true"></canvas>
 <h2 id="listTitle"><span lang="es">Deseos</span>十二个月的愿望</h2>
 <small id="notice" role="status"></small></div>
 <button id="whole"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 6h5l2-3h6l2 3h5v15H2Z"/><circle cx="12" cy="13" r="4"/></svg>拍下手写清单<b>↗</b></button></div>
+<div id="press"><small><span id="filledCount"></span> · 仅存本机</small><button id="make">预览海报 ↗</button></div>
+</dialog>
+<dialog id="printView" aria-label="愿望海报">
+<nav><button id="back">← 修改</button><label id="photoOption"><input type="checkbox" id="withPhotos">附上照片</label><button id="leave">完成</button></nav>
+<img id="art" alt="十二个月的愿望海报">
+<small id="saveTip" role="status"></small><div><button id="share">存到相册 ↗</button><a id="download">下载原图 ↓</a></div>
 </dialog>
 <dialog id="picker" aria-labelledby="photoTitle">
 <h3 id="photoTitle"></h3><img id="large" alt="愿望照片" hidden>
@@ -193,24 +231,6 @@ const main=document.querySelector('main')
 const photos=Array(13).fill(null)
 const editor=$('editor'),picker=$('picker')
 let photoIndex=0,dbPromise,photoWarning='',busy=false
-// Print the same twelve grape shapes as a small frontispiece.
-function drawVine(){
- const c=$('vine').getContext('2d')
- c.scale(2,2)
- c.strokeStyle='#f79c55';c.lineWidth=1.25
- for(const path of [
-  'M123 164 Q172 108 178 46 C172 75 132 113 91 111',
-  'M166 84 C219 27 265 115 222 103 C193 94 227 59 245 89',
-  'M155 103 C117 96 78 35 119 47 C144 55 105 97 58 72',
-  'M168 82 C205 69 240 59 234 16 Q189 18 168 82',
-  'M166 84 Q211 51 234 16'
- ])c.stroke(new Path2D(path))
- const pts=[[106,121],[147,118],[189,114],[85,157],[204,150],[178,189],[119,198],[143,232],[152,158],[112,164],[165,132],[144,196]]
- pts.forEach(([x,y],i)=>{
-  c.save();c.translate(x,y);c.rotate(tilt[i]);c.drawImage(prints[i],-31,-31,62,62);c.restore()
- })
-}
-drawVine()
 function database(){
  if(!dbPromise)dbPromise=new Promise((ok,fail)=>{
   const req=indexedDB.open('doce-uvas',1)
@@ -231,7 +251,8 @@ async function photoStore(key,i,value){
  })
 }
 function updateNotice(){
- put('notice',busy?'正在保存照片…':photoWarning||(!persistent?'文字未能保存，请勿刷新':'点 ＋ 配图，图文仅存本机。'))
+ tally()
+ put('notice',busy?'正在保存照片…':photoWarning||(!persistent?'文字未能保存，请勿刷新':'写下愿望，点 ＋ 配图。'))
 }
 const entries=fruit.map((_,i)=>{
  let row=document.createElement('div');row.className='entry'
@@ -240,7 +261,7 @@ const entries=fruit.map((_,i)=>{
  field.enterKeyHint=i===11?'done':'next'
  field.onfocus=()=>{selected=i}
  field.onkeydown=e=>{
-  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(i===11)editor.close();else entries[i+1].field.focus()}
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(i===11){field.blur();if(completed()===12)showPrint()}else entries[i+1].field.focus()}
  }
  field.oninput=()=>{
   wishes[i]=field.value.trim()
@@ -255,7 +276,7 @@ const entries=fruit.map((_,i)=>{
  return {field,row,button}
 })
 function showPhoto(i,img){
- photos[i]=img
+ photos[i]=img;tally()
  let el=i===12?$('whole').lastElementChild:entries[i].button
  if(img)el.replaceChildren(img)
  else if(i===12)el.textContent='↗'
@@ -307,7 +328,7 @@ for(let input of [$('camera'),$('file')])input.onchange=()=>{
  const f=input.files[0];input.value='';if(f)changePhoto(f)
 }
 function openEditor(i){
- updateNotice();editor.showModal()
+ updateNotice();editor.showModal();startVine()
  $('rows').scrollTop=0
  if(i!==undefined){selected=i;entries[i].row.scrollIntoView({block:'center'})}
 }
@@ -487,7 +508,7 @@ function tick(){
  if(yearKey!=='doce-'+y)loadWish(y)
  let active=s>=-3
  main.classList.toggle('play',active)
- if(active&&editor.open){if(picker.open)picker.close();editor.close()}
+ if(active&&editor.open){if(output.open)output.close();if(picker.open)picker.close();editor.close()}
  $('openList').hidden=active
  $('saved').hidden=!active||!n||done
  $('cue').hidden=$('progress').hidden=!active
@@ -511,6 +532,7 @@ function tick(){
  put('preview',sim!==null?'■　退出试播':live>=-3&&live<60?'●　跨年现场':'▷　试播十二响')
  syncAudio(s);draw(now/1000,s,y);requestAnimationFrame(tick)
 }
+</script><script src="poster.js"></script><script>
 tick()
 if(location.hash==='#wishes'&&!main.classList.contains('play'))openEditor()
 </script></html>
