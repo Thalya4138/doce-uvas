@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="preload" as="image" href="muscat.webp"><title>Las Doce Uvas · 十二颗幸运葡萄</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Las Doce Uvas · 十二颗幸运葡萄</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#060605;color:#eeeae1;font:12px/1.35 'Courier New',"PingFang SC",monospace;overflow:hidden;--o:#ff7928;--edge:clamp(19px,3vw,60px)}main{height:100svh;min-height:420px;position:relative;isolation:isolate}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 header,footer{position:absolute;left:var(--edge);right:var(--edge);display:flex;justify-content:space-between;align-items:center}header{top:4%}footer{bottom:4%}button{background:transparent;border:0;color:inherit;font:inherit;padding:12px 0;cursor:pointer}button:hover,button:focus-visible,b{color:var(--o)}b{font-weight:400}h1{position:absolute;top:6%;width:100%;text-align:center;margin:0;font:normal min(15.5svh,13vw)/.72 Didot,'Bodoni 72','Times New Roman',serif;letter-spacing:-.092em;pointer-events:none;transform:scaleX(1.13);transform-origin:center;left:0}i{display:block;font-family:Didot,'Times New Roman',serif;font-weight:400;font-size:1.08em;letter-spacing:-.105em;transform:translateX(-.04em)}main{overflow:hidden}svg{position:absolute;width:3.3em;height:1.1em;left:50%;top:.58em;transform:translateX(-50%);opacity:.76}
@@ -105,18 +105,50 @@ const fruit=Array.from({length:12},(_,i)=>{
  return [164*sin(a),-164*cos(a),32]
 })
 function surface(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;return a}
-// Twelve backlit muscat grapes in a four-by-three transparent atlas.
-const atlas=new Image()
-atlas.src='muscat.webp'
-const tilt=[-.31,.14,-.49,.08,-.14,-.58,.18,-.35,.25,-.52,-.15,-.38]
-const cells=[1,7,4,10,6,3,0,8,9,5,2,11]
+// Two offset ink plates, with a coarse halftone screen in the overlap.
+const tilt=[.36,-.32,.18,.55,-.4,-.11,.47,-.36,.24,-.4,.48,-.17]
+const prints=fruit.map((_,i)=>{
+ const a=surface(216,216),c=a.getContext('2d')
+ c.translate(108,108)
+ const width=80+5*sin(i*4),height=90+3*cos(i*3)
+ function plate(dx,dy,color){
+  c.beginPath()
+  for(let j=0;j<120;j++){
+   const u=j*PI/60
+   const edge=1+.019*sin(3*u+i)+.013*cos(4*u-i)+.005*sin(11*u+i)
+   c.lineTo(dx+width*edge*cos(u),dy+height*edge*sin(u))
+  }
+  c.closePath();c.fillStyle=color;c.fill()
+ }
+ plate(5,5,'#c82614')
+ plate(-3,0,['#ff7d1c','#ff6012','#ff922d','#ff7015'][i%4])
+ c.clip()
+ c.rotate(-.54+.19*sin(i))
+ c.fillStyle='#c52a17'
+ for(let y=-108;y<=108;y+=9){
+  for(let x=-108;x<108;x+=9){
+   const size=Math.min(6.6,(y+12+18*sin(.038*x+i)+x*.24)*.069)
+   if(size<.65)continue
+   c.beginPath();c.arc(x,y,size,0,2*PI);c.fill()
+  }
+ }
+ c.fillStyle='#ffce6c'
+ c.beginPath();c.ellipse(-43,-47,5,14,.6,0,2*PI);c.fill()
+ const ink=c.getImageData(0,0,216,216),p=ink.data
+ for(let j=0;j<p.length;j+=4){
+  if(!p[j+3])continue
+  const grain=(random()-.5)*38
+  p[j]+=grain;p[j+1]+=grain;p[j+2]+=grain
+  if(random()<.04)p[j+3]*=.44
+ }
+ c.putImageData(ink,0,0)
+ return a
+})
 function paintGrape(g,i,x,y,r,t){
- if(!atlas.naturalWidth)return
- const k=cells[i],w=atlas.naturalWidth/4,h=atlas.naturalHeight/3
  g.save()
  g.translate(x,y)
- g.rotate(tilt[i]+.035*sin(t*1.15+i)+lean*.14)
- g.drawImage(atlas,k%4*w,Math.floor(k/4)*h,w,h,-r,-r,r*2,r*2)
+ g.rotate(tilt[i]+.055*sin(t*1.15+i)+lean*.14)
+ g.drawImage(prints[i],-r,-r,r*2,r*2)
  g.restore()
 }
 function layout(){
