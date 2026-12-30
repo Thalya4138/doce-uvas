@@ -10,13 +10,10 @@ body{--bottom:max(1.6svh,env(safe-area-inset-bottom));--edge:clamp(20px,5vw,64px
 header{top:max(1.4svh,env(safe-area-inset-top))}footer{bottom:var(--bottom)}
 button{min-height:44px;touch-action:manipulation}
 #ritual{position:absolute;left:50%;transform:translateX(-50%);width:min(86%,390px);text-align:center;bottom:10%;z-index:3}
-form{display:flex;align-items:center;border-bottom:1px solid #ae7249;gap:8px}
 input{font:16px/1.6 "PingFang SC",sans-serif;flex:1;min-width:0;border:0;outline:none;background:none;color:inherit;padding:9px 0;caret-color:var(--o)}
 input::placeholder{color:#c2bdb5}form:focus-within{border-color:var(--o)}
-form button,#edit{color:var(--o);font-size:15px}
 #hint{margin-top:10px;letter-spacing:.1em;color:#bab3a9}
 #saved{font-size:17px;overflow-wrap:anywhere;line-height:1.55;white-space:pre-wrap}
-#edit{font-size:12px;padding:6px;min-height:34px}
 #cue{font:italic 47px/1 Didot,serif;letter-spacing:-.03em;color:var(--o);margin-bottom:10px}
 #cue span{font:15px monospace;color:#e9dfcf}
 #progress{justify-content:center;margin:12px 0}
@@ -37,30 +34,44 @@ form button,#edit{color:var(--o);font-size:15px}
  .play #ritual{top:66%;bottom:auto}
  #preview{font-size:13px}
  #sound,header{font-size:11px}
- #ritual:has(input:focus){position:fixed;top:max(68px,19svh);padding:20px 0;background:#060605}
- main:has(input:focus)>:not(#ritual){opacity:.15}
 }
 @media(min-aspect-ratio:11/10){#ritual{bottom:5%}.play #ritual{bottom:3%}h1{font-size:12svh}#zone{margin-left:auto}}
 @media(max-height:690px){#hint{margin-top:3px}#cue{font-size:34px}#saved,.play #saved{font-size:14px}#progress{margin:6px 0}#edit{min-height:26px;padding:3px}#ritual{top:70%}.play #ritual{top:65%}}
 
-#slots{display:grid;grid-template-columns:repeat(12,1fr)}
-#slots button{position:relative;min-height:37px;padding:5px 0;color:#b4afa6;font-size:13px}
-#slots button.filled{color:var(--o)}
-#slots button[aria-pressed=true]{color:#fff2e4}
-#slots button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--o)}
-#selected{font-size:15px;white-space:nowrap}
 #hint{letter-spacing:.03em}
-#form button{min-width:56px;text-align:right}
 @media(max-aspect-ratio:11/10){
  main:not(.play) #ritual{top:69%;width:min(88%,400px)}
- main:not(.play) #ritual:has(input:focus){top:15svh}
 }
 @media(max-height:690px){
- #slots button{min-height:30px}
- #form button{min-height:36px;padding:6px 0}
  input{padding:5px 0}
  #hint{font-size:10px}
 }
+
+#openList{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:16px;border-bottom:1px solid #a46439;padding:13px 0}
+#openList b{font-size:14px}
+dialog{-webkit-tap-highlight-color:transparent;color:inherit;background:#0c0b09;border:0;padding:0;width:min(100%,510px);max-width:100%;max-height:94dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#000c}
+#editor[open]{display:flex;flex-direction:column;height:min(94dvh,920px)}
+#bar,.entry,#whole{display:flex;align-items:center;gap:10px}
+#bar{justify-content:space-between;padding:12px 5% 4px}
+#bar h2{font-size:20px;font-weight:400;margin:0}
+#bar button,#picker button{font-size:15px;color:var(--o)}
+#notice{padding:0 5% 12px;line-height:1.6}
+#rows{overflow-y:auto;padding:0 5% 28px;scroll-padding:15px}
+.entry,#whole{border-top:1px solid #332e28;min-height:58px}
+.entry:focus-within{border-color:#d97536}
+.entry label{font-size:14px;color:#f89a62;min-width:38px}
+.entry input{width:0}
+#whole{width:100%;font-size:14px;justify-content:space-between;padding:0}
+.pic{width:44px;flex:none;padding:0;display:grid;place-items:center}
+.pic svg{position:static;transform:none;width:22px;height:22px;stroke:currentColor;fill:none}
+.pic img,#whole img{width:38px;height:38px;object-fit:cover}
+#picker{text-align:center;padding:22px;width:min(90%,420px)}
+#picker h3{font-weight:400;font-size:17px}
+#picker img{max-width:100%;max-height:52dvh;display:block;margin:auto}
+#picker button{margin:4px 10px}
+#picker #cancel{color:#c7c0b5}
+@media(max-width:540px){#editor{margin:auto auto 0}#editor[open]{height:96dvh;max-height:96dvh}}
 </style>
 <main><canvas></canvas>
 <header><span><b>✳</b> NOCHEVIEJA<br><span id="year"></span></span><button id="sound">声音　OFF ◌</button></header>
@@ -70,13 +81,22 @@ form button,#edit{color:var(--o);font-size:15px}
 <div id="ritual">
 <div id="cue" aria-live="polite" hidden></div>
 <div id="progress" hidden></div>
-<div id="slots" role="group" aria-label="选择许愿月份"></div>
-<form id="form"><label for="wish"><b id="selected"></b></label><input id="wish" maxlength="32" autocomplete="off" enterkeyhint="next" placeholder="写下这个月的愿望"><button id="next">下一月 →</button></form>
+<button id="openList"><span>写下十二个愿望</span><b>拍照 / 填写 ↗</b></button>
 <div id="saved" aria-live="polite" hidden></div>
 <small id="hint"></small>
 </div>
 <footer><button id="preview">▷　试播十二响</button><button id="zone"></button><span id="legend"></span></footer>
 </main>
+<dialog id="editor" aria-labelledby="listTitle">
+<div id="bar"><h2 id="listTitle">十二个月的愿望</h2><button id="finish" autofocus>完成 ✓</button></div>
+<small id="notice" role="status"></small>
+<div id="rows"><button id="whole"><span>拍下整张手写清单</span><b>＋ 添加照片</b></button></div>
+</dialog>
+<dialog id="picker" aria-labelledby="photoTitle">
+<h3 id="photoTitle"></h3><img id="large" alt="愿望照片" hidden>
+<button id="shoot">拍照</button><button id="album">从相册选</button><button id="remove">移除</button><button id="cancel">取消</button>
+<input hidden type="file" id="camera" accept="image/*" capture="environment"><input hidden type="file" id="file" accept="image/*">
+</dialog>
 <script>
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),{sin,cos,PI,random,pow}=Math
 let W,H,D,bg,scale,cy,compact,sim=null,madrid=location.hash==="#madrid",audio,last=-1,enabled=false
@@ -118,30 +138,114 @@ onresize=layout;layout()
 let wish='',savedAt=-10000,lean=0,aim=0,yearKey=''
 let wishes=[],selected=0,persistent=true
 const main=document.querySelector('main')
-const slots=fruit.map((_,i)=>{
- const button=document.createElement('button')
- button.textContent=String(i+1).padStart(2,'0')
- button.onpointerdown=e=>e.preventDefault()
- button.onclick=()=>selectMonth(i)
- $('slots').append(button)
- return button
-})
-function refreshMonths(){
- slots.forEach((button,i)=>{
-  button.classList.toggle('filled',!!wishes[i])
-  button.setAttribute('aria-pressed',i===selected)
-  button.setAttribute('aria-label',(i+1)+' 月'+(wishes[i]?'，已写':'，未写'))
+
+const photos=Array(13).fill(null)
+const editor=$('editor'),picker=$('picker')
+let photoIndex=0,dbPromise,photoWarning='',busy=false
+const icon='<svg viewBox="0 0 24 24" stroke-width="1.5" aria-hidden="true"><path d="M2 6h5l2-3h6l2 3h5v15H2Z"/><circle cx="12" cy="13" r="4"/></svg>'
+function database(){
+ if(!dbPromise)dbPromise=new Promise((ok,fail)=>{
+  const req=indexedDB.open('doce-uvas',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('photos')
+  req.onsuccess=()=>ok(req.result)
+  req.onerror=()=>fail(req.error)
  })
- put('selected',(selected+1)+' 月')
- const finish=wishes.every(Boolean)||selected===11
- put('next',finish?'完成 ✓':'下一月 →')
- $('wish').enterKeyHint=finish?'done':'next'
+ return dbPromise
 }
-function selectMonth(i){
- selected=i
- $('wish').value=wishes[i]
- refreshMonths()
+async function photoStore(key,i,value){
+ const db=await database()
+ return new Promise((ok,fail)=>{
+  const tx=db.transaction('photos',value===undefined?'readonly':'readwrite')
+  const store=tx.objectStore('photos'),id=key+'-'+i
+  const req=value===undefined?store.get(id):value?store.put(value,id):store.delete(id)
+  tx.oncomplete=()=>ok(req.result)
+  tx.onabort=()=>fail(tx.error)
+ })
 }
+function updateNotice(){
+ put('notice',busy?'正在保存照片…':photoWarning||(!persistent?'文字未能保存，请勿刷新':'每月可写一句话、配一张图。文字和照片仅存本机。'))
+}
+const entries=fruit.map((_,i)=>{
+ let row=document.createElement('div');row.className='entry'
+ row.innerHTML='<label for="w'+i+'">'+(i+1)+' 月</label><input id="w'+i+'" maxlength="32" autocomplete="off" placeholder="写下愿望"><button class="pic" aria-label="'+(i+1)+' 月照片">'+icon+'</button>'
+ let field=row.querySelector('input'),button=row.querySelector('button')
+ field.enterKeyHint=i===11?'done':'next'
+ field.onfocus=()=>{selected=i}
+ field.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(i===11)editor.close();else entries[i+1].field.focus()}
+ }
+ field.oninput=()=>{
+  wishes[i]=field.value.trim()
+  try{
+   localStorage.setItem(yearKey+'-months',JSON.stringify(wishes))
+   localStorage.removeItem(yearKey);persistent=true
+  }catch{persistent=false}
+  updateNotice()
+ }
+ button.onclick=()=>choosePhoto(i)
+ $('rows').append(row)
+ return {field,row,button}
+})
+function showPhoto(i,img){
+ photos[i]=img
+ let el=i===12?$('whole').lastElementChild:entries[i].button
+ if(img)el.replaceChildren(img)
+ else if(i===12)el.textContent='＋ 添加照片'
+ else el.innerHTML=icon
+}
+async function imageFrom(blob){
+ const img=new Image()
+ img.src=URL.createObjectURL(blob)
+ try{await img.decode()}catch(e){URL.revokeObjectURL(img.src);throw e}
+ return img
+}
+function choosePhoto(i){
+ if(busy)return
+ photoIndex=i
+ put('photoTitle',i===12?'整页照片 · 未配图的月份共用':(i+1)+' 月的照片')
+ $('remove').hidden=$('large').hidden=!photos[i]
+ if(photos[i])$('large').src=photos[i].src
+ picker.showModal()
+}
+async function changePhoto(file){
+ const i=photoIndex,key=yearKey
+ picker.close();busy=true;photoWarning='';updateNotice()
+ try{
+  let blob=null,img=null
+  if(file){
+   const raw=await imageFrom(file)
+   const ratio=Math.min(1,1800/Math.max(raw.naturalWidth,raw.naturalHeight))
+   const c=surface(Math.max(1,Math.round(raw.naturalWidth*ratio)),Math.max(1,Math.round(raw.naturalHeight*ratio)))
+   c.getContext('2d').drawImage(raw,0,0,c.width,c.height)
+   URL.revokeObjectURL(raw.src)
+   blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.88))
+   if(!blob)throw Error()
+   img=await imageFrom(blob)
+  }
+  await photoStore(key,i,blob)
+  if(key===yearKey){
+   if(photos[i])URL.revokeObjectURL(photos[i].src)
+   showPhoto(i,img)
+  }
+ }catch{photoWarning='照片未能保存。请检查浏览器存储空间或换用 JPG、PNG。'}
+ finally{busy=false;updateNotice()}
+}
+$('whole').onclick=()=>choosePhoto(12)
+$('shoot').onclick=()=>$('camera').click()
+$('album').onclick=()=>$('file').click()
+$('cancel').onclick=()=>picker.close()
+$('remove').onclick=()=>changePhoto(null)
+for(let input of [$('camera'),$('file')])input.onchange=()=>{
+ const f=input.files[0];input.value='';if(f)changePhoto(f)
+}
+function openEditor(i){
+ updateNotice();editor.showModal()
+ $('rows').scrollTop=0
+ if(i!==undefined){selected=i;entries[i].row.scrollIntoView({block:'center'})}
+}
+$('openList').onclick=()=>openEditor()
+$('finish').onclick=()=>editor.close()
+editor.onclose=()=>{wish=wishes[selected];if(wish)savedAt=performance.now()}
 function loadWish(y){
  yearKey='doce-'+y
  persistent=true
@@ -153,30 +257,25 @@ function loadWish(y){
    wishes=wishes.map((_,i)=>typeof data?.[i]==='string'?data[i]:'')
   }else wishes[0]=localStorage.getItem(yearKey)||''
  }catch{persistent=false}
- selectMonth(Math.max(0,wishes.indexOf('')))
-}
-$('wish').oninput=()=>{
- wishes[selected]=$('wish').value.trim()
- try{
-  localStorage.setItem(yearKey+'-months',JSON.stringify(wishes))
-  localStorage.removeItem(yearKey)
-  persistent=true
- }catch{persistent=false}
- refreshMonths()
-}
-$('next').onpointerdown=e=>e.preventDefault()
-$('form').onsubmit=e=>{
- e.preventDefault()
- wish=wishes[selected]
- if(wish)savedAt=performance.now()
- if(wishes.every(Boolean)||selected===11){$('wish').blur();return}
- selectMonth(selected+1)
- $('wish').focus()
+
+ selected=Math.max(0,wishes.indexOf(''))
+ entries.forEach(({field},i)=>field.value=wishes[i])
+ const key=yearKey
+ photos.forEach(async(old,i)=>{
+  if(old)URL.revokeObjectURL(old.src)
+  showPhoto(i,null)
+  try{
+   const blob=await photoStore(key,i)
+   if(!blob)return
+   const img=await imageFrom(blob)
+   if(key===yearKey&&!photos[i])showPhoto(i,img)
+  }catch{photoWarning='本机照片暂时无法读取';updateNotice()}
+ })
 }
 main.addEventListener('click',e=>{
  if(main.classList.contains('play')||e.target!==canvas&&e.target!==main)return
  const i=fruit.findIndex(([x,y])=>Math.hypot((e.clientX-W/2)/scale-x,(e.clientY-cy)/scale-y)<40)
- if(i>=0)selectMonth(i)
+ if(i>=0)openEditor(i)
 })
 main.onpointermove=e=>aim=(e.clientX/W-.5)*.55
 main.onpointerdown=e=>{if(e.target===main||e.target===canvas)aim=(e.clientX/W-.5)*1.4}
@@ -221,10 +320,17 @@ function draw(t,s,year){
 
   g.arc(0,0,126,-PI/2,-PI/2+(s<-3?a%(2*PI):Math.max(0,a)));g.stroke()
   g.rotate(a);g.fillStyle='#ffab63';g.beginPath();g.moveTo(0,-142);g.lineTo(-6,-104);g.lineTo(6,-104);g.closePath();g.fill();g.rotate(-a)
+  const photo=s>=0&&(photos[beat]||photos[12])
+  if(photo){
+   const factor=209/Math.hypot(photo.naturalWidth,photo.naturalHeight)
+   const w=photo.naturalWidth*factor,h=photo.naturalHeight*factor
+   g.drawImage(photo,-w/2,-h/2,w,h)
+  }else{
   g.fillStyle='#f4eade';g.font='italic 84px Didot,serif'
   g.fillText(s<-3?String(selected+1).padStart(2,'0'):s<0?Math.ceil(-s):String(beat+1).padStart(2,'0'),0,-7)
   g.font='13px monospace';g.fillStyle='#ffa869'
   g.fillText(s<-3?months[selected]:s<0?'PREPARA':months[beat],0,49)
+  }
   g.restore()
  }
  for(let i=0;i<12;i++){
@@ -243,7 +349,7 @@ function draw(t,s,year){
  }
  if(q<0&&q>-.9){r*=1+.12*sin((q+.9)*3.49);g.strokeStyle='#ffdcad';g.lineWidth=1.5;g.beginPath();g.arc(x,y,r+5,0,PI*2);g.stroke()}
  if(q<0){g.drawImage(sprites[i],x-r*1.06,y-r*1.11,r*2.12,r*2.22)
- if(s< -3&&wishes[i]){g.fillStyle='#fff2d6';g.font='24px serif';g.textAlign='center';g.fillText('✦',x,y+8);g.textAlign='start'}
+ if(s< -3&&(wishes[i]||photos[i])){g.fillStyle='#fff2d6';g.font='24px serif';g.textAlign='center';g.fillText('✦',x,y+8);g.textAlign='start'}
  continue}
  if(q>1.65)continue
  g.globalAlpha=Math.max(0,1-q*1.4);g.drawImage(sprites[i],x-r,y-r,r*2,r*2);g.globalAlpha=1
@@ -313,15 +419,15 @@ function tick(){
  if(yearKey!=='doce-'+y)loadWish(y)
  let active=s>=-3
  main.classList.toggle('play',active)
- if(active&&document.activeElement===$('wish'))$('wish').blur()
- $('form').hidden=$('slots').hidden=active
+ if(active&&editor.open){if(picker.open)picker.close();editor.close()}
+ $('openList').hidden=active
  $('saved').hidden=!active||!n||done
  $('cue').hidden=$('progress').hidden=!active
  $('zone').disabled=active
  put('saved',wishes[n-1]||'')
- const total=wishes.filter(Boolean).length
+ const total=wishes.filter((w,i)=>w||photos[i]).length
  put('hint',done?'愿你所愿，皆有回响':active?(n?'慢慢吃，不用追赶钟声':'准备好十二颗葡萄'):
-  (total===12?'十二个愿望已写好':'已写 '+total+' / 12')+' · '+(persistent?'仅保存在本机':'临时保存，刷新会丢失'))
+  (total===12?'十二个愿望已写好':'已填 '+total+' / 12'+(photos[12]?' · 已附整页照片':''))+' · '+(persistent?'仅保存在本机':'临时保存，刷新会丢失'))
  if(n!==last||done&&$("cue").textContent!=="¡Feliz año!"||!n){
  $('cue').textContent=done?'¡Feliz año!':n?String(n).padStart(2,'0'):String(Math.ceil(-s))
  if(n&&!done){let tag=document.createElement('span');tag.textContent=' / 12　'+n+' 月 · '+months[n-1];$('cue').append(tag)}
