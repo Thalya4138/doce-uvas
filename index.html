@@ -51,21 +51,39 @@ input::placeholder{color:#c2bdb5}form:focus-within{border-color:var(--o)}
 #openList b{font-size:14px}
 dialog{-webkit-tap-highlight-color:transparent;color:inherit;background:#0c0b09;border:0;padding:0;width:min(100%,510px);max-width:100%;max-height:94dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#000c}
-#editor[open]{display:flex;flex-direction:column;height:min(94dvh,920px)}
-#bar,.entry,#whole{display:flex;align-items:center;gap:10px}
-#bar{justify-content:space-between;padding:12px 5% 4px}
-#bar h2{font-size:20px;font-weight:400;margin:0}
-#bar button,#picker button{font-size:15px;color:var(--o)}
-#notice{padding:0 5% 12px;line-height:1.6}
-#rows{overflow-y:auto;padding:0 5% 28px;scroll-padding:15px}
-.entry,#whole{border-top:1px solid #332e28;min-height:58px}
-.entry:focus-within{border-color:#d97536}
-.entry label{font-size:14px;color:#f89a62;min-width:38px}
-.entry input{width:0}
-#whole{width:100%;font-size:14px;justify-content:space-between;padding:0}
-.pic{width:44px;flex:none;padding:0;display:grid;place-items:center}
-.pic svg{position:static;transform:none;width:22px;height:22px;stroke:currentColor;fill:none}
-.pic img,#whole img{width:38px;height:38px;object-fit:cover}
+
+#editor{width:min(100%,560px);background:#0c0b09;--in:6%;--paper:#ede5d6;--rust:#ff813c;color:var(--paper)}
+#editor[open]{display:flex;flex-direction:column;height:min(95dvh,960px);max-height:95dvh}
+#bar,.entry,#whole{display:flex;align-items:center}
+#bar{margin:0 var(--in);justify-content:space-between;min-height:53px;flex:none;border-bottom:1px solid #625649}
+#edition{font:11px 'Courier New',monospace;letter-spacing:.09em}
+#edition b{margin-right:10px}
+#bar button,#picker button{font-size:14px;color:var(--rust,#ff813c)}
+#finish:focus-visible{outline:1px dotted var(--rust);outline-offset:2px}
+#rows{overflow-y:auto;padding:0 var(--in) max(30px,env(safe-area-inset-bottom));scroll-padding:16px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#634e3d transparent}
+#cover{position:relative;isolation:isolate;padding:9% 0 7%}
+#cover canvas{inset:-3% -5% auto auto;width:50%;height:auto;transform:rotate(9deg)}
+#cover h2{margin:0;font:400 16px/1.4 "PingFang SC",sans-serif;letter-spacing:.23em}
+#cover h2 span{display:block;margin:0 0 4% -1%;font:italic 400 min(22vw,121px)/.84 Didot,"Times New Roman",serif;letter-spacing:-.087em}
+#notice{font-size:11px;letter-spacing:.025em;color:#b8ad9d;line-height:1.55;padding-top:9px;max-width:69%}
+#whole{width:100%;min-height:48px;padding:0;gap:10px;font-size:13px;color:var(--rust);border-top:1px solid #635345;border-bottom:1px solid #635345}
+#whole svg{position:static;width:19px;height:19px;transform:none;opacity:1}
+#whole b{margin-left:auto;font:18px Didot,serif}
+.entry{gap:12px;min-height:clamp(56px,7.2dvh,68px);position:relative}
+.entry:after{content:"";position:absolute;bottom:0;left:0;right:0;height:1px;background:#302b25}
+.entry:focus-within:after{background:#eb7232}
+.entry label{width:70px;display:flex;align-items:baseline;gap:9px;color:#999182;cursor:text}
+.entry label span{font:italic 28px/1 Didot,"Times New Roman",serif;letter-spacing:-.07em;color:var(--paper);width:30px}
+.entry label small{font:10px 'Courier New',monospace;color:inherit;letter-spacing:.06em}
+.entry:focus-within label span,.entry:has(input:not(:placeholder-shown)) label span,.entry:has(img) label span{color:var(--rust)}
+.entry input{width:0;font-weight:400}
+.entry input::placeholder{color:#999183;font-size:14px}
+.pic{width:44px;flex:none;padding:0;display:grid;place-items:center;color:#af9e89;margin-right:-9px}
+.pic:before{content:"";width:14px;height:14px;background:linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1px no-repeat}
+.pic:has(img):before{display:none}
+.entry:focus-within .pic,.pic:hover{color:var(--rust)}
+.pic img,#whole img{display:block;width:37px;height:37px;object-fit:cover;transform:rotate(-4deg)}
+.entry:nth-child(odd) img{transform:rotate(4deg)}
 #picker{text-align:center;padding:22px;width:min(90%,420px)}
 #picker h3{font-weight:400;font-size:17px}
 #picker img{max-width:100%;max-height:52dvh;display:block;margin:auto}
@@ -88,9 +106,12 @@ dialog::backdrop{background:#000c}
 <footer><button id="preview">▷　试播十二响</button><button id="zone"></button><span id="legend"></span></footer>
 </main>
 <dialog id="editor" aria-labelledby="listTitle">
-<div id="bar"><h2 id="listTitle">十二个月的愿望</h2><button id="finish" autofocus>完成 ✓</button></div>
-<small id="notice" role="status"></small>
-<div id="rows"><button id="whole"><span>拍下整张手写清单</span><b>＋ 添加照片</b></button></div>
+<div id="bar"><span id="edition"><b id="issue"></b>LAS DOCE UVAS</span><button id="finish" autofocus>完成 ↗</button></div>
+<div id="rows">
+<div id="cover"><canvas id="vine" width="540" height="600" aria-hidden="true"></canvas>
+<h2 id="listTitle"><span lang="es">Deseos</span>十二个月的愿望</h2>
+<small id="notice" role="status"></small></div>
+<button id="whole"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 6h5l2-3h6l2 3h5v15H2Z"/><circle cx="12" cy="13" r="4"/></svg>拍下手写清单<b>↗</b></button></div>
 </dialog>
 <dialog id="picker" aria-labelledby="photoTitle">
 <h3 id="photoTitle"></h3><img id="large" alt="愿望照片" hidden>
@@ -172,7 +193,24 @@ const main=document.querySelector('main')
 const photos=Array(13).fill(null)
 const editor=$('editor'),picker=$('picker')
 let photoIndex=0,dbPromise,photoWarning='',busy=false
-const icon='<svg viewBox="0 0 24 24" stroke-width="1.5" aria-hidden="true"><path d="M2 6h5l2-3h6l2 3h5v15H2Z"/><circle cx="12" cy="13" r="4"/></svg>'
+// Print the same twelve grape shapes as a small frontispiece.
+function drawVine(){
+ const c=$('vine').getContext('2d')
+ c.scale(2,2)
+ c.strokeStyle='#f79c55';c.lineWidth=1.25
+ for(const path of [
+  'M123 164 Q172 108 178 46 C172 75 132 113 91 111',
+  'M166 84 C219 27 265 115 222 103 C193 94 227 59 245 89',
+  'M155 103 C117 96 78 35 119 47 C144 55 105 97 58 72',
+  'M168 82 C205 69 240 59 234 16 Q189 18 168 82',
+  'M166 84 Q211 51 234 16'
+ ])c.stroke(new Path2D(path))
+ const pts=[[106,121],[147,118],[189,114],[85,157],[204,150],[178,189],[119,198],[143,232],[152,158],[112,164],[165,132],[144,196]]
+ pts.forEach(([x,y],i)=>{
+  c.save();c.translate(x,y);c.rotate(tilt[i]);c.drawImage(prints[i],-31,-31,62,62);c.restore()
+ })
+}
+drawVine()
 function database(){
  if(!dbPromise)dbPromise=new Promise((ok,fail)=>{
   const req=indexedDB.open('doce-uvas',1)
@@ -193,11 +231,11 @@ async function photoStore(key,i,value){
  })
 }
 function updateNotice(){
- put('notice',busy?'正在保存照片…':photoWarning||(!persistent?'文字未能保存，请勿刷新':'每月可写一句话、配一张图。文字和照片仅存本机。'))
+ put('notice',busy?'正在保存照片…':photoWarning||(!persistent?'文字未能保存，请勿刷新':'点 ＋ 配图，图文仅存本机。'))
 }
 const entries=fruit.map((_,i)=>{
  let row=document.createElement('div');row.className='entry'
- row.innerHTML='<label for="w'+i+'">'+(i+1)+' 月</label><input id="w'+i+'" maxlength="32" autocomplete="off" placeholder="写下愿望"><button class="pic" aria-label="'+(i+1)+' 月照片">'+icon+'</button>'
+ row.innerHTML='<label for="w'+i+'" aria-label="'+(i+1)+' 月"><span>'+String(i+1).padStart(2,'0')+'</span><small>'+['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][i]+'</small></label><input id="w'+i+'" maxlength="32" autocomplete="off" placeholder="'+(i===0?'写下第一个愿望':' ')+'"><button class="pic" aria-label="'+(i+1)+' 月照片"></button>'
  let field=row.querySelector('input'),button=row.querySelector('button')
  field.enterKeyHint=i===11?'done':'next'
  field.onfocus=()=>{selected=i}
@@ -220,8 +258,8 @@ function showPhoto(i,img){
  photos[i]=img
  let el=i===12?$('whole').lastElementChild:entries[i].button
  if(img)el.replaceChildren(img)
- else if(i===12)el.textContent='＋ 添加照片'
- else el.innerHTML=icon
+ else if(i===12)el.textContent='↗'
+ else el.replaceChildren()
 }
 async function imageFrom(blob){
  const img=new Image()
@@ -277,7 +315,7 @@ $('openList').onclick=()=>openEditor()
 $('finish').onclick=()=>editor.close()
 editor.onclose=()=>{wish=wishes[selected];if(wish)savedAt=performance.now()}
 function loadWish(y){
- yearKey='doce-'+y
+ yearKey='doce-'+y;put('issue',String(y))
  persistent=true
  wishes=Array(12).fill('')
  try{
@@ -474,4 +512,5 @@ function tick(){
  syncAudio(s);draw(now/1000,s,y);requestAnimationFrame(tick)
 }
 tick()
+if(location.hash==='#wishes'&&!main.classList.contains('play'))openEditor()
 </script></html>
