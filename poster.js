@@ -125,7 +125,7 @@ function renderPoster(){
  if(!onlyPage)for(let i=0;i<12;i++){
   const y=top+gap*i,photo=$('withPhotos').checked&&photos[i]
   type(number(i),115,y,'italic 58px Didot,"Times New Roman",serif',accent)
-  type(months[i].slice(0,3),197,y-3,'24px monospace',secondary)
+  type('DESEO',197,y-3,'24px monospace',secondary)
   const value=wishes[i],limit=photo?890:1030
   c.font='46px "Songti SC","Noto Serif CJK SC",serif'
   if(value){
