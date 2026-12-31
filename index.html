@@ -254,14 +254,14 @@ header .theme,#bar .theme{margin-left:auto;margin-right:clamp(12px,4vw,24px)}
 <div id="bar"><span id="edition"><b id="issue"></b>LAS DOCE UVAS</span><button type="button" class="theme"></button><button id="finish">完成</button></div>
 <div id="rows">
 <div id="cover"><canvas id="vine" width="720" height="800" aria-hidden="true"></canvas>
-<h2 id="listTitle"><span lang="es">Deseos</span>十二个月的愿望</h2>
+<h2 id="listTitle"><span lang="es">Deseos</span>十二个愿望</h2>
 <small id="notice" role="status"></small></div>
 <button id="whole" hidden>查看已存的清单照片<b></b></button></div>
 <div id="press"><small><span id="filledCount"></span> · 仅存本机</small><button id="make">预览海报 ↗</button></div>
 </dialog>
 <dialog id="printView" aria-label="愿望海报">
 <nav><button id="back">← 修改</button><label id="photoOption"><input type="checkbox" id="withPhotos">附上照片</label><button type="button" class="theme"></button><button id="leave">完成</button></nav>
-<img id="art" alt="十二个月的愿望海报">
+<img id="art" alt="十二个愿望海报">
 <small id="saveTip" role="status"></small><div><button id="share">存到相册 ↗</button><a id="download">下载原图 ↓</a></div>
 </dialog>
 <dialog id="picker" aria-labelledby="photoTitle">
@@ -418,7 +418,7 @@ function updateNotice(){
 }
 const entries=fruit.map((_,i)=>{
  let row=document.createElement('div');row.className='entry'
- row.innerHTML='<label for="w'+i+'" aria-label="'+(i+1)+' 月"><span>'+String(i+1).padStart(2,'0')+'</span><small>'+['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][i]+'</small></label><input id="w'+i+'" maxlength="32" autocomplete="off" placeholder="'+(i===0?'写下第一个愿望':' ')+'"><button class="pic" aria-label="'+(i+1)+' 月照片"></button>'
+ row.innerHTML='<label for="w'+i+'" aria-label="第'+(i+1)+'个愿望"><span>'+String(i+1).padStart(2,'0')+'</span><small>DESEO</small></label><input id="w'+i+'" maxlength="32" autocomplete="off" placeholder="'+(i===0?'写下第一个愿望':' ')+'"><button class="pic" aria-label="第'+(i+1)+'个愿望照片"></button>'
  let field=row.querySelector('input'),button=row.querySelector('button')
  field.enterKeyHint=i===11?'done':'next'
  field.onfocus=()=>{selected=i}
@@ -455,7 +455,7 @@ function choosePhoto(i){
  if(busy)return
  photoIndex=i
  $('album').hidden=i===12
- put('photoTitle',i===12?'已存的清单照片':(i+1)+' 月的照片')
+ put('photoTitle',i===12?'已存的清单照片':'第'+(i+1)+'个愿望的照片')
  $('remove').hidden=$('large').hidden=!photos[i]
  if(photos[i])$('large').src=photos[i].src
  picker.showModal()
@@ -607,7 +607,7 @@ function draw(t,s){
   g.fillStyle=ink;g.font='italic 84px Didot,serif'
   g.fillText(s<-3?String(selected+1).padStart(2,'0'):s<0?Math.ceil(-s):String(beat+1).padStart(2,'0'),0,-7)
   g.font='16px monospace';g.fillStyle=accent
-  g.fillText(s<-3?'月':s<0?'准备':'月',0,49)
+  g.fillText(s<-3?'愿望':s<0?'准备':'愿望',0,49)
   }
   g.restore()
  }
@@ -731,7 +731,6 @@ $('preview').onclick=()=>{
  }else{if(!muted)soundOn();sim=Date.now()}
  last=-1
 }
-const months='ENERO FEBRERO MARZO ABRIL MAYO JUNIO JULIO AGOSTO SEPTIEMBRE OCTUBRE NOVIEMBRE DICIEMBRE'.split(' ')
 function eventTime(now){
  let y=madrid?new Date(now+36e5).getUTCFullYear():new Date(now).getFullYear()
  let jan=v=>madrid?Date.UTC(v,0,1)-36e5:+new Date(v,0,1)
@@ -774,7 +773,7 @@ function tick(){
   (photos[12]?'已附整页照片 · ':'')+(persistent?'愿望和照片仅保存在本机':'临时保存，刷新会丢失'))
  if(n!==last||done&&$("cue").textContent!=="¡Feliz año!"||!n){
  $('cue').textContent=done?'¡Feliz año!':n?String(n).padStart(2,'0'):String(Math.ceil(-s))
- if(n&&!done){let tag=document.createElement('span');tag.textContent=' / 12　'+n+' 月 · '+months[n-1];$('cue').append(tag)}
+ if(n&&!done){let tag=document.createElement('span');tag.textContent=' / 12　第'+n+'个愿望 · DESEO '+n;$('cue').append(tag)}
  }
  if(n!==last){$('cue').getAnimations().forEach(a=>a.currentTime=0);last=n;$('progress').innerHTML=Array.from({length:12},(_,i)=>'<em class="'+(i<n?'off':'')+'"></em>').join('')}
  let secs=s<0?Math.ceil(-s):Math.floor(s),days=Math.floor(secs/86400)
@@ -788,6 +787,19 @@ function tick(){
  syncAudio(s);draw(now/1000,s);requestAnimationFrame(tick)
 }
 </script><script src="poster.js?v=grapes2"></script><script>
+// A shared migration link stores the wishes locally; never put personal wishes in the repository.
+if(location.hash.startsWith('#import=')){
+ try{
+  const raw=location.hash.slice(8).replace(/-/g,'+').replace(/_/g,'/');
+  const incoming=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw),c=>c.charCodeAt(0))));
+  if(Array.isArray(incoming)&&incoming.length===12&&incoming.every(v=>typeof v==='string'&&v.length<=32)){
+   const key='doce-2027-months';
+   const old=localStorage.getItem(key);
+   if(!old||JSON.parse(old).every(v=>!v)||old===JSON.stringify(incoming)||confirm('将导入的十二个愿望保存到本机，替换已有文字。继续？'))localStorage.setItem(key,JSON.stringify(incoming));
+   history.replaceState(null,'',location.pathname+location.search+'#wishes');
+  }
+ }catch{}
+}
 tick()
 if(location.hash==='#wishes'&&!main.classList.contains('play'))openEditor()
 </script></html>
